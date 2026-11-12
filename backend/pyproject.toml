@@ -1,0 +1,91 @@
+[project]
+name = "research-copilot-backend"
+version = "0.1.0"
+description = "Scientific Research Copilot - FastAPI backend, RAG pipeline and SA-BCRAG context optimization"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30",
+    "alembic>=1.14",
+    "pgvector>=0.3.6",
+    "httpx>=0.28",
+    "tenacity>=9.0",
+    "dramatiq[redis]>=1.17",
+    "redis>=5.2",
+    "numpy>=2.1",
+    "scipy>=1.14",
+    "scikit-learn>=1.5",
+    "pymupdf>=1.25",
+    "python-multipart>=0.0.18",
+    "structlog>=24.4",
+    "anthropic>=0.40",
+]
+
+[project.optional-dependencies]
+ml = [
+    "sentence-transformers>=3.3",
+    # explicit so [tool.uv.sources] can pin the CPU-only wheel index (no CUDA in containers)
+    "torch>=2.5",
+]
+eval = [
+    "ragas>=0.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "respx>=0.21",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC", "RUF"]
+ignore = ["B008", "RUF012"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/rag/prompt.py" = ["E501"]
+"tests/**" = ["B011"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+ignore_missing_imports = true
+warn_unused_ignores = true
+check_untyped_defs = true
+files = ["app/optimization", "app/core", "app/retrieval", "app/rag", "app/evaluation"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
+markers = [
+    "integration: requires a running PostgreSQL (pgvector) database",
+    "network: requires external network access (OpenAlex)",
+]
+filterwarnings = [
+    "ignore:builtin type .* has no __module__ attribute:DeprecationWarning",
+]
