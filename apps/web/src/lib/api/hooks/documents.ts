@@ -1,0 +1,83 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from "../client";
+import type { ChunkPage, DocumentOut, DocumentPage, DocumentStatus } from "../types";
+import { qk } from "./keys";
+
+export const PROCESSING_STATUSES: DocumentStatus[] = ["pending", "downloading", "extracting", "embedding"];
+export const isProcessing = (s: DocumentStatus) => PROCESSING_STATUSES.includes(s);
+
+export interface DocumentListParams {
+  status?: DocumentStatus;
+  publication_id?: string;
+  page?: number;
+  per_page?: number;
+}
+
+/** Polls every 3s while any listed document is still being processed. */
+export function useDocuments(params: DocumentListParams = {}) {
+  const query = { ...params };
+  return useQuery({
+    queryKey: qk.documentList(query),
+    queryFn: ({ signal }) => api.get<DocumentPage>("/api/v1/documents", query, signal),
+    placeholderData: keepPreviousData,
+    refetchInterval: (q) => (q.state.data?.items.some((d) => isProcessing(d.status)) ? 3000 : false),
+  });
+}
+
+export function useDocumentChunks(documentId: string | null, page: number, perPage = 20) {
+  return useQuery({
+    queryKey: qk.chunks(documentId ?? "", page),
+    queryFn: ({ signal }) =>
+      api.get<ChunkPage>(`/api/v1/documents/${documentId}/chunks`, { page, per_page: perPage }, signal),
+    enabled: !!documentId,
+    placeholderData: keepPreviousData,
+  });
+}
+
+function useInvalidate() {
+  const qc = useQueryClient();
+  return () => {
+    void qc.invalidateQueries({ queryKey: qk.documents });
+    void qc.invalidateQueries({ queryKey: qk.publications });
+    void qc.invalidateQueries({ queryKey: qk.collections });
+    void qc.invalidateQueries({ queryKey: qk.stats });
+  };
+}
+
+export interface UploadInput {
+  file: File;
+  collection_id?: string;
+  publication_id?: string;
+  title?: string;
+}
+
+export function useUploadDocument() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: ({ file, collection_id, publication_id, title }: UploadInput) => {
+      const fd = new FormData();
+      fd.append("file", file);
+      if (collection_id) fd.append("collection_id", collection_id);
+      if (publication_id) fd.append("publication_id", publication_id);
+      if (title) fd.append("title", title);
+      return api.post<DocumentOut>("/api/v1/documents/upload", fd);
+    },
+    onSuccess: invalidate,
+  });
+}
+
+export function useRetryDocument() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (id: string) => api.post<DocumentOut>(`/api/v1/documents/${id}/retry`),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteDocument() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (id: string) => api.delete(`/api/v1/documents/${id}`),
+    onSuccess: invalidate,
+  });
+}
