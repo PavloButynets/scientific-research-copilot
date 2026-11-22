@@ -1,0 +1,12 @@
+{
+  "_comment": "Template dataset. Questions are illustrative and must be adapted to the papers in your collection. Annotate relevant_chunk_ids (from the Library chunk viewer) and reference_answer to enable ground-truth metrics. Leave them null otherwise - those metrics will be reported as unavailable.",
+  "name": "RAG literature - pilot",
+  "items": [
+    {"query": "How does the proposed method decide when to retrieve during generation?", "intent": "methodology", "reference_answer": null, "relevant_chunk_ids": null},
+    {"query": "Which retriever and generator components are used and how are they trained?", "intent": "methodology", "reference_answer": null, "relevant_chunk_ids": null},
+    {"query": "What results are reported on open-domain question answering benchmarks?", "intent": "results", "reference_answer": null, "relevant_chunk_ids": null},
+    {"query": "How does the approach compare with parametric-only baselines?", "intent": "comparison", "reference_answer": null, "relevant_chunk_ids": null},
+    {"query": "What limitations or failure cases do the authors acknowledge?", "intent": "limitations", "reference_answer": null, "relevant_chunk_ids": null},
+    {"query": "What motivates combining parametric and non-parametric memory?", "intent": "background", "reference_answer": null, "relevant_chunk_ids": null}
+  ]
+}
