@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, HttpUrl
+from pydantic import BaseModel, Field, HttpUrl, computed_field
 
 from app.models.document import DocumentStatus
 from app.schemas.common import APIModel
@@ -24,6 +24,13 @@ class DocumentOut(APIModel):
     created_at: datetime
     updated_at: datetime
     processed_at: datetime | None
+    storage_path: str | None = Field(default=None, exclude=True)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def has_file(self) -> bool:
+        """True when the PDF is stored and can be downloaded via /documents/{id}/file."""
+        return self.storage_path is not None
 
 
 class DocumentImportUrl(BaseModel):

@@ -1,6 +1,9 @@
+import re
 import uuid
 
+import anyio
 from fastapi import APIRouter, File, Form, Query, UploadFile, status
+from fastapi.responses import FileResponse
 from sqlalchemy import func, select
 
 from app.api.deps import DB
@@ -77,6 +80,35 @@ async def list_chunks(
         .limit(per_page)
     )
     return Page(items=[ChunkOut.model_validate(c) for c in rows], total=doc.chunk_count, page=page, per_page=per_page)
+
+
+def _download_name(doc: Document) -> str:
+    base = doc.original_filename or doc.title or "document"
+    base = re.sub(r"\.pdf$", "", base, flags=re.IGNORECASE)
+    base = re.sub(r"[^\w\-. ]+", "_", base).strip(" ._")[:120] or "document"
+    return f"{base}.pdf"
+
+
+@router.get(
+    "/{document_id}/file",
+    response_class=FileResponse,
+    responses={200: {"content": {"application/pdf": {}}, "description": "The stored PDF file"}},
+)
+async def download_file(
+    db: DB,
+    document_id: uuid.UUID,
+    inline: bool = Query(False, description="Display in the browser instead of downloading"),
+) -> FileResponse:
+    """Download (or view inline) the stored PDF of a document."""
+    doc = await _get(db, document_id)
+    if not doc.storage_path or not await anyio.Path(doc.storage_path).is_file():
+        raise NotFoundError("No stored PDF for this document (it may not have been downloaded yet)")
+    return FileResponse(
+        doc.storage_path,
+        media_type="application/pdf",
+        filename=_download_name(doc),
+        content_disposition_type="inline" if inline else "attachment",
+    )
 
 
 @router.post("/{document_id}/retry", response_model=DocumentOut, status_code=status.HTTP_202_ACCEPTED)

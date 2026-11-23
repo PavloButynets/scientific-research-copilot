@@ -92,6 +92,20 @@ async def test_end_to_end_extractive_rag(client: AsyncClient) -> None:
     detail = (await client.get(f"/api/v1/collections/{cid}")).json()
     assert detail["publication_count"] == 1 and detail["ready_document_count"] == 1
 
+    # stored PDF can be downloaded and is exposed on the document and publication
+    doc = (await client.get(f"/api/v1/documents/{doc_id}")).json()
+    assert doc["has_file"] is True and "storage_path" not in doc
+    pub = (await client.get(f"/api/v1/publications/{doc['publication_id']}")).json()
+    assert pub["pdf_document_id"] == doc_id
+    r = await client.get(f"/api/v1/documents/{doc_id}/file")
+    assert r.status_code == 200 and r.headers["content-type"] == "application/pdf"
+    assert r.content.startswith(b"%PDF-")
+    assert r.headers["content-disposition"].startswith("attachment;")
+    assert 'filename="synthetic.pdf"' in r.headers["content-disposition"]
+    r = await client.get(f"/api/v1/documents/{doc_id}/file", params={"inline": "true"})
+    assert r.headers["content-disposition"].startswith("inline;")
+    assert (await client.get(f"/api/v1/documents/{uuid.uuid4()}/file")).status_code == 404
+
     chunks = (await client.get(f"/api/v1/documents/{doc_id}/chunks")).json()["items"]
     assert {"methods", "results", "limitations"} <= {c["section"] for c in chunks}
     assert all(c["page_start"] >= 1 for c in chunks)

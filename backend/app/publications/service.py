@@ -93,6 +93,20 @@ async def to_out(db: AsyncSession, pubs: list[Publication]) -> list[PublicationO
     colls: dict[uuid.UUID, list[uuid.UUID]] = {}
     for pid, cid in coll_rows:
         colls.setdefault(pid, []).append(cid)
+    pdf_rows = (
+        await db.execute(
+            select(Document.publication_id, Document.id)
+            .where(Document.publication_id.in_(ids), Document.storage_path.is_not(None))
+            .order_by(
+                Document.publication_id,
+                (Document.status == DocumentStatus.READY).desc(),
+                Document.created_at.desc(),
+            )
+        )
+    ).all()
+    pdf_doc: dict[uuid.UUID, uuid.UUID] = {}
+    for pid, did in pdf_rows:
+        pdf_doc.setdefault(pid, did)
     out = []
     for p in pubs:
         total, ready = docs.get(p.id, (0, 0))
@@ -123,6 +137,7 @@ async def to_out(db: AsyncSession, pubs: list[Publication]) -> list[PublicationO
                 document_count=total,
                 ready_document_count=ready,
                 collection_ids=colls.get(p.id, []),
+                pdf_document_id=pdf_doc.get(p.id),
             )
         )
     return out

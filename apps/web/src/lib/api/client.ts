@@ -4,6 +4,11 @@ export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhos
 
 type ErrorBody = components["schemas"]["ErrorBody"];
 
+/** Direct URL of a document's stored PDF (attachment download, or inline view in the browser). */
+export function documentFileUrl(documentId: string, inline = false): string {
+  return `${API_BASE_URL}/api/v1/documents/${documentId}/file${inline ? "?inline=true" : ""}`;
+}
+
 /** Error raised for any non-2xx response; parses the backend `{"error": {...}}` envelope when present. */
 export class ApiError extends Error {
   readonly status: number;

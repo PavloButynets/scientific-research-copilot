@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, FileUp, Layers, Loader2, RotateCw, Trash2 } from "lucide-react";
+import { ExternalLink, FileDown, FileText, FileUp, Layers, Loader2, RotateCw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -11,7 +11,7 @@ import { EmptyState, ErrorState, ListSkeleton } from "@/components/shared/states
 import { DocumentStatusBadge } from "@/components/shared/status-badges";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { errorMessage } from "@/lib/api/client";
+import { documentFileUrl, errorMessage } from "@/lib/api/client";
 import { isProcessing, useDeleteDocument, useDocuments, useRetryDocument } from "@/lib/api/hooks";
 import type { DocumentOut, DocumentStatus } from "@/lib/api/types";
 import { formatBytes, formatRelative } from "@/lib/utils/format";
@@ -39,6 +39,28 @@ function RowActions({ doc, onChunks, onDelete }: { doc: DocumentOut; onChunks: (
         >
           {retry.isPending ? <Loader2 className="animate-spin" /> : <RotateCw />} Retry
         </Button>
+      )}
+      {doc.has_file && (
+        <>
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label="Open PDF in a new tab"
+            nativeButton={false}
+            render={<a href={documentFileUrl(doc.id, true)} target="_blank" rel="noreferrer" />}
+          >
+            <ExternalLink />
+          </Button>
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label="Download PDF"
+            nativeButton={false}
+            render={<a href={documentFileUrl(doc.id)} download />}
+          >
+            <FileDown />
+          </Button>
+        </>
       )}
       <Hint content={doc.chunk_count === 0 ? "No chunks extracted yet" : undefined}>
         <Button size="sm" variant="ghost" disabled={doc.chunk_count === 0} onClick={onChunks}>

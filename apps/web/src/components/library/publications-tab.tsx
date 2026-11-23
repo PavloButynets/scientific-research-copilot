@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Download, FolderPlus, Loader2, Search, Trash2 } from "lucide-react";
+import { BookOpen, Download, FileDown, FolderPlus, Loader2, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { useDebounced } from "@/hooks/use-debounced";
-import { errorMessage } from "@/lib/api/client";
+import { documentFileUrl, errorMessage } from "@/lib/api/client";
 import {
   useAddToCollection,
   useCollections,
@@ -128,6 +128,16 @@ function PublicationRow({ pub, collections }: { pub: Publication; collections: C
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
           <CollectionMenu pub={pub} collections={collections} />
+          {pub.pdf_document_id && (
+            <Button
+              size="sm"
+              variant="outline"
+              nativeButton={false}
+              render={<a href={documentFileUrl(pub.pdf_document_id)} download />}
+            >
+              <FileDown /> Download PDF
+            </Button>
+          )}
           <Hint content={ingestHint}>
             <Button
               size="sm"

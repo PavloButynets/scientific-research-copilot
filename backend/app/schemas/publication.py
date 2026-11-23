@@ -49,6 +49,8 @@ class PublicationOut(PublicationBase):
     document_count: int = 0
     ready_document_count: int = 0
     collection_ids: list[UUID] = []
+    # most recent document of this publication with a stored PDF (ready ones preferred)
+    pdf_document_id: UUID | None = None
 
 
 class SavePublicationRequest(BaseModel):
