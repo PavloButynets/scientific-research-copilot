@@ -1919,6 +1919,88 @@
         }
       }
     },
+    "/api/v1/documents/{document_id}/file": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Download File",
+        "description": "Download (or view inline) the stored PDF of a document.",
+        "operationId": "download_file_api_v1_documents__document_id__file_get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Document Id"
+            }
+          },
+          {
+            "name": "inline",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Display in the browser instead of downloading",
+              "default": false,
+              "title": "Inline"
+            },
+            "description": "Display in the browser instead of downloading"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The stored PDF file",
+            "content": {
+              "application/pdf": {}
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          }
+        }
+      }
+    },
     "/api/v1/documents/{document_id}/retry": {
       "post": {
         "tags": [
@@ -4014,6 +4096,12 @@
               }
             ],
             "title": "Processed At"
+          },
+          "has_file": {
+            "type": "boolean",
+            "title": "Has File",
+            "description": "True when the PDF is stored and can be downloaded via /documents/{id}/file.",
+            "readOnly": true
           }
         },
         "type": "object",
@@ -4033,7 +4121,8 @@
           "embedding_model",
           "created_at",
           "updated_at",
-          "processed_at"
+          "processed_at",
+          "has_file"
         ],
         "title": "DocumentOut"
       },
@@ -4883,6 +4972,18 @@
             "type": "array",
             "title": "Collection Ids",
             "default": []
+          },
+          "pdf_document_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pdf Document Id"
           }
         },
         "type": "object",

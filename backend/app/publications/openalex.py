@@ -89,8 +89,13 @@ class OpenAlexProvider(PublicationProvider):
         self._client = client
 
     def _params(self) -> dict[str, str]:
-        mailto = get_settings().openalex_mailto
-        return {"mailto": mailto} if mailto else {}
+        s = get_settings()
+        params: dict[str, str] = {}
+        if s.openalex_mailto:
+            params["mailto"] = s.openalex_mailto
+        if s.openalex_api_key:
+            params["api_key"] = s.openalex_api_key
+        return params
 
     async def _get(self, path: str, params: dict) -> dict:
         url = f"{get_settings().openalex_base_url}{path}"
@@ -102,7 +107,16 @@ class OpenAlexProvider(PublicationProvider):
             if code == 404:
                 raise NotFoundError("Publication not found in OpenAlex") from exc
             if code == 429:
-                raise RateLimitedError("OpenAlex rate limit reached, retry later") from exc
+                wait = exc.response.headers.get("retry-after")
+                hint = "" if get_settings().openalex_api_key else " Set OPENALEX_API_KEY (free key) to avoid this."
+                base = f"OpenAlex rate limit reached - retry in {wait}s." if wait else "OpenAlex rate limit reached."
+                raise RateLimitedError(
+                    base + hint,
+                    details={
+                        "retry_after_s": int(wait) if wait and wait.isdigit() else None,
+                        "hint": hint.strip() or None,
+                    },
+                ) from exc
             log.warning("openalex_http_error", status=code, url=url)
             raise ExternalServiceError(f"OpenAlex returned HTTP {code}") from exc
         except httpx.TransportError as exc:

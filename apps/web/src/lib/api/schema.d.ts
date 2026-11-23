@@ -331,6 +331,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/documents/{document_id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download File
+         * @description Download (or view inline) the stored PDF of a document.
+         */
+        get: operations["download_file_api_v1_documents__document_id__file_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/documents/{document_id}/retry": {
         parameters: {
             query?: never;
@@ -883,6 +903,11 @@ export interface components {
             updated_at: string;
             /** Processed At */
             processed_at: string | null;
+            /**
+             * Has File
+             * @description True when the PDF is stored and can be downloaded via /documents/{id}/file.
+             */
+            readonly has_file: boolean;
         };
         /**
          * DocumentStatus
@@ -1176,6 +1201,8 @@ export interface components {
              * @default []
              */
             collection_ids: string[];
+            /** Pdf Document Id */
+            pdf_document_id?: string | null;
         };
         /** RejectedOut */
         RejectedOut: {
@@ -2866,6 +2893,67 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_ChunkOut_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    download_file_api_v1_documents__document_id__file_get: {
+        parameters: {
+            query?: {
+                /** @description Display in the browser instead of downloading */
+                inline?: boolean;
+            };
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The stored PDF file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
                 };
             };
             /** @description Bad Request */

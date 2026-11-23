@@ -8,6 +8,7 @@ x-backend-env: &backend-env
   STORAGE_DIR: /data/storage
   CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
   OPENALEX_MAILTO: ${OPENALEX_MAILTO:-}
+  OPENALEX_API_KEY: ${OPENALEX_API_KEY:-}
   SEMANTIC_SCHOLAR_API_KEY: ${SEMANTIC_SCHOLAR_API_KEY:-}
   EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-sentence-transformers}
   EMBEDDING_MODEL: ${EMBEDDING_MODEL:-sentence-transformers/all-MiniLM-L6-v2}

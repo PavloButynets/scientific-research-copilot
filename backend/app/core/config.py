@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     # Publication providers
     openalex_base_url: str = "https://api.openalex.org"
     openalex_mailto: str | None = None
+    # Free key from https://openalex.org/rest-api - anonymous search can be rate-limited under load.
+    openalex_api_key: str | None = None
     semantic_scholar_base_url: str = "https://api.semanticscholar.org/graph/v1"
     semantic_scholar_api_key: str | None = None
     http_timeout_s: float = 20.0

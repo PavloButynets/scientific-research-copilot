@@ -56,10 +56,23 @@ async def test_search_builds_filters() -> None:
 
 
 @respx.mock
-async def test_rate_limit_maps_to_429() -> None:
-    respx.get("https://api.openalex.org/works").mock(return_value=httpx.Response(429))
-    with pytest.raises(RateLimitedError):
+async def test_rate_limit_maps_to_429_with_retry_after() -> None:
+    respx.get("https://api.openalex.org/works").mock(return_value=httpx.Response(429, headers={"retry-after": "36"}))
+    with pytest.raises(RateLimitedError) as err:
         await OpenAlexProvider().search("rag", 1, 5, SearchFilters())
+    assert "36s" in err.value.message and err.value.details["retry_after_s"] == 36
+
+
+@respx.mock
+async def test_api_key_is_sent(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "openalex_api_key", "k-123")
+    route = respx.get("https://api.openalex.org/works").mock(
+        return_value=httpx.Response(200, json={"meta": {"count": 0}, "results": []})
+    )
+    await OpenAlexProvider().search("rag", 1, 5, SearchFilters())
+    assert route.calls.last.request.url.params["api_key"] == "k-123"
 
 
 @respx.mock
