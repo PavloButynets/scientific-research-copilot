@@ -1,10 +1,15 @@
 import json
+import uuid
 
 import httpx
+import pytest
 import respx
 
 from app.core.config import Settings
+from app.llm.base import LLMError
 from app.llm.openai_compatible import OpenAICompatibleProvider
+from app.workers.broker import broker
+from app.workers.tasks import enqueue_document, enqueue_experiment
 
 
 def _settings(base: str) -> Settings:
@@ -43,3 +48,36 @@ async def test_local_server_uses_max_tokens() -> None:
     )
     await OpenAICompatibleProvider(_settings("http://localhost:11434/v1")).generate("sys", "user")
     assert json.loads(route.calls.last.request.content)["max_tokens"] == 123
+
+
+@respx.mock
+async def test_http_error_includes_provider_message() -> None:
+    respx.post("http://localhost:11434/v1/chat/completions").mock(
+        return_value=httpx.Response(400, json={"error": {"message": "context length exceeded"}})
+    )
+    with pytest.raises(LLMError, match="HTTP 400 context length exceeded"):
+        await OpenAICompatibleProvider(_settings("http://localhost:11434/v1")).generate("sys", "user")
+
+
+@respx.mock
+async def test_http_error_without_json_body() -> None:
+    respx.post("http://localhost:11434/v1/chat/completions").mock(return_value=httpx.Response(503, text="down"))
+    with pytest.raises(LLMError, match=r"^LLM endpoint returned HTTP 503$"):
+        await OpenAICompatibleProvider(_settings("http://localhost:11434/v1")).generate("sys", "user")
+
+
+@respx.mock
+async def test_unreachable_endpoint() -> None:
+    respx.post("http://localhost:11434/v1/chat/completions").mock(side_effect=httpx.ConnectError("refused"))
+    with pytest.raises(LLMError, match="Cannot reach"):
+        await OpenAICompatibleProvider(_settings("http://localhost:11434/v1")).generate("sys", "user")
+
+
+def test_enqueue_sends_to_named_worker_queues() -> None:
+    broker.flush_all()
+    did, rid = uuid.uuid4(), uuid.uuid4()
+    enqueue_document(did)
+    enqueue_experiment(rid)
+    assert broker.queues["documents"].qsize() == 1
+    assert broker.queues["experiments"].qsize() == 1
+    broker.flush_all()
