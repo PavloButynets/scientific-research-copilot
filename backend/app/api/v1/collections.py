@@ -1,7 +1,7 @@
 import uuid
 
 from fastapi import APIRouter, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.api.deps import DB
 from app.collections import service
@@ -75,12 +75,15 @@ async def delete(db: DB, collection_id: uuid.UUID) -> None:
 async def add_item(db: DB, collection_id: uuid.UUID, body: CollectionItemAdd) -> CollectionOut:
     await service.add_publication(db, collection_id, body.publication_id, body.note)
     c = await service.get_collection(db, collection_id)
-    c.updated_at = c.updated_at  # touch
+    c.updated_at = func.now()  # membership changed -> collection is "recently updated"
     await db.commit()
+    await db.refresh(c)
     return await _out(db, c)
 
 
 @router.delete("/{collection_id}/publications/{publication_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def remove_item(db: DB, collection_id: uuid.UUID, publication_id: uuid.UUID) -> None:
     await service.remove_publication(db, collection_id, publication_id)
+    c = await service.get_collection(db, collection_id)
+    c.updated_at = func.now()
     await db.commit()
