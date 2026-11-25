@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
 import { api } from "../client";
 import type { ChunkPage, DocumentOut, DocumentPage, DocumentStatus } from "../types";
 import { qk } from "./keys";
@@ -13,15 +14,36 @@ export interface DocumentListParams {
   per_page?: number;
 }
 
-/** Polls every 3s while any listed document is still being processed. */
+/**
+ * Polls every 3s while any listed document is still being processed. When a polled document
+ * finishes (ready or failed), data derived from it - collection/publication counts, dashboard
+ * stats - is invalidated so the rest of the UI does not show stale "0 ready" figures.
+ */
 export function useDocuments(params: DocumentListParams = {}) {
   const query = { ...params };
-  return useQuery({
+  const qc = useQueryClient();
+  const processing = useRef<Set<string> | null>(null);
+  const result = useQuery({
     queryKey: qk.documentList(query),
     queryFn: ({ signal }) => api.get<DocumentPage>("/api/v1/documents", query, signal),
     placeholderData: keepPreviousData,
     refetchInterval: (q) => (q.state.data?.items.some((d) => isProcessing(d.status)) ? 3000 : false),
   });
+  const items = result.data?.items;
+  useEffect(() => {
+    if (!items) return;
+    const now = new Set(items.filter((d) => isProcessing(d.status)).map((d) => d.id));
+    const finished = processing.current !== null && [...processing.current].some((id) => !now.has(id));
+    processing.current = now;
+    if (finished) invalidateDerived(qc);
+  }, [items, qc]);
+  return result;
+}
+
+function invalidateDerived(qc: ReturnType<typeof useQueryClient>) {
+  void qc.invalidateQueries({ queryKey: qk.publications });
+  void qc.invalidateQueries({ queryKey: qk.collections });
+  void qc.invalidateQueries({ queryKey: qk.stats });
 }
 
 export function useDocumentChunks(documentId: string | null, page: number, perPage = 20) {
@@ -38,9 +60,7 @@ function useInvalidate() {
   const qc = useQueryClient();
   return () => {
     void qc.invalidateQueries({ queryKey: qk.documents });
-    void qc.invalidateQueries({ queryKey: qk.publications });
-    void qc.invalidateQueries({ queryKey: qk.collections });
-    void qc.invalidateQueries({ queryKey: qk.stats });
+    invalidateDerived(qc);
   };
 }
 
