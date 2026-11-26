@@ -69,13 +69,15 @@ uv run uvicorn app.main:app --reload --port 8000
 uv run dramatiq app.workers.tasks --processes 1 --threads 2 --queues documents experiments default
 uv run pytest                                 # unit + integration (integration auto-skips without DB)
 uv run pytest tests/unit                      # no external services needed
+uv run pytest --cov                           # coverage (greenlet-aware config in pyproject)
 uv run ruff check app tests && uv run ruff format --check app tests
 uv run mypy                                   # typed core modules
 
 # frontend (from apps/web/)
 npm install
 npm run dev                                   # http://localhost:3000
-npm run lint && npm run typecheck && npm run build
+npm run lint && npm run typecheck && npm test && npm run build   # npm test = Vitest unit tests
+npm run test:e2e                              # Playwright; boots isolated API :8100 + worker + web :3100
 npm run gen:api                               # regenerate TS types from docs/api/openapi.json
 
 # regenerate the OpenAPI export after API changes (from backend/)
