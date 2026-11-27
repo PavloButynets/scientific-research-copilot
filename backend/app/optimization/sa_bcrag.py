@@ -63,6 +63,7 @@ class SABCRAGStrategy(ContextStrategy):
         "redundancy_threshold": 0.35,
         "cost_exponent": 1.0,
         "min_tokens": 15,
+        "exclude_references": True,
         "use_best_singleton": True,
     }
     param_specs = [
@@ -88,6 +89,11 @@ class SABCRAGStrategy(ContextStrategy):
             "description": "rho in gain / tokens^rho (1 = per token, 0 = ignore cost)",
         },
         {"name": "min_tokens", "type": "int", "min": 0, "max": 200, "description": "Drop fragments shorter than this"},
+        {
+            "name": "exclude_references",
+            "type": "bool",
+            "description": "Drop bibliography fragments (disable to compare on exactly the baselines' pool)",
+        },
         {"name": "use_best_singleton", "type": "bool", "description": "Compare with the best single chunk"},
     ]
 
@@ -140,7 +146,7 @@ class SABCRAGStrategy(ContextStrategy):
         for c in relevance_order(request.candidates):
             if c.token_count < min_tokens:
                 rejected.append(RejectedCandidate(c.chunk_id, "below_min_tokens"))
-            elif c.section == Section.REFERENCES.value:
+            elif params["exclude_references"] and c.section == Section.REFERENCES.value:
                 rejected.append(RejectedCandidate(c.chunk_id, "excluded_section"))
             else:
                 pool.append(c)

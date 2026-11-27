@@ -179,6 +179,13 @@ class TestSABCRAG:
         reasons = {r.chunk_id: r.reason for r in res.rejected}
         assert reasons == {"ref": "excluded_section", "tiny": "below_min_tokens"}
 
+        # filters can be disabled so ablations compare on exactly the baselines' candidate pool
+        res = get_strategy("sa_bcrag").run(
+            OptimizationRequest("results", cands, 1000, params={"exclude_references": False, "min_tokens": 0})
+        )
+        assert not any(r.reason in ("excluded_section", "below_min_tokens") for r in res.rejected)
+        assert "ref" not in {r.chunk_id for r in res.rejected if r.reason == "excluded_section"}
+
     def test_section_awareness_shifts_selection(self) -> None:
         text = "the procedure is described and the findings are reported in detail " * 3
         cands = [
