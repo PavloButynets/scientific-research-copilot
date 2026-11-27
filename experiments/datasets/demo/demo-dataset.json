@@ -1,0 +1,428 @@
+{
+  "schema_version": "1.0",
+  "name": "sa-bcrag-demo",
+  "version": "1.0.0",
+  "description": "SYNTHETIC demo dataset about three fictitious papers. It exercises every question type and the full pipeline in tests; it is not a research dataset and its results must never be reported.",
+  "language": "en",
+  "is_demo": true,
+  "corpus": [
+    {
+      "doc_key": "alpha",
+      "title": "Alpha: Adaptive Lattice Sieves (fictitious)"
+    },
+    {
+      "doc_key": "beta",
+      "title": "Beta: Drift-Aware Sensor Forecasting (fictitious)"
+    },
+    {
+      "doc_key": "gamma",
+      "title": "Gamma: Gated Imputation for Sensor Streams (fictitious)"
+    }
+  ],
+  "items": [
+    {
+      "id": "demo-def-1",
+      "split": "dev",
+      "question": "What is a lattice sieve in the Alpha paper?",
+      "question_type": "definition",
+      "difficulty": "easy",
+      "scope": "single_document",
+      "answerable": true,
+      "required_documents": [
+        "alpha"
+      ],
+      "reference_answer": "A lattice sieve is a filter that keeps only candidate vectors whose norm is below a threshold.",
+      "evidence": [
+        {
+          "id": "e1",
+          "doc_key": "alpha",
+          "quote": "a lattice sieve keeps only candidate vectors whose norm falls below the adaptive threshold",
+          "page": 2,
+          "section": "introduction"
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "A lattice sieve filters candidate vectors by norm.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        }
+      ],
+      "annotation": {
+        "method": "synthetic",
+        "annotators": [
+          "generator"
+        ],
+        "reviewed": false,
+        "notes": "synthetic demo item for pipeline tests"
+      }
+    },
+    {
+      "id": "demo-num-1",
+      "split": "dev",
+      "question": "What accuracy did the Alpha sieve reach on the benchmark?",
+      "question_type": "numerical",
+      "difficulty": "easy",
+      "scope": "single_document",
+      "answerable": true,
+      "required_documents": [
+        "alpha"
+      ],
+      "reference_answer": "It reached 91.4% accuracy on the benchmark.",
+      "evidence": [
+        {
+          "id": "e1",
+          "doc_key": "alpha",
+          "quote": "the sieve reached an accuracy of 91.4 percent on the held out benchmark",
+          "page": 5,
+          "section": "results"
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Accuracy was 91.4%.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        }
+      ],
+      "annotation": {
+        "method": "synthetic",
+        "annotators": [
+          "generator"
+        ],
+        "reviewed": false,
+        "notes": "synthetic demo item for pipeline tests"
+      },
+      "short_answer": "91.4"
+    },
+    {
+      "id": "demo-una-1",
+      "split": "dev",
+      "question": "Which GPU vendor sponsored the Alpha experiments?",
+      "question_type": "unanswerable",
+      "difficulty": "medium",
+      "scope": "single_document",
+      "answerable": false,
+      "required_documents": [
+        "alpha"
+      ],
+      "reference_answer": null,
+      "evidence": [],
+      "claims": [],
+      "annotation": {
+        "method": "synthetic",
+        "annotators": [
+          "generator"
+        ],
+        "reviewed": false,
+        "notes": "synthetic demo item for pipeline tests"
+      }
+    },
+    {
+      "id": "demo-meth-1",
+      "split": "test",
+      "question": "How does the Beta method estimate the drift coefficient?",
+      "question_type": "methodology",
+      "difficulty": "medium",
+      "scope": "single_document",
+      "answerable": true,
+      "required_documents": [
+        "beta"
+      ],
+      "reference_answer": "Beta estimates drift with a sliding-window least-squares fit over the last 64 observations.",
+      "evidence": [
+        {
+          "id": "e1",
+          "doc_key": "beta",
+          "quote": "drift coefficient is estimated by a sliding window least squares fit over the last 64 observations",
+          "page": 3,
+          "section": "methods"
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Drift is estimated by sliding-window least squares.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c2",
+          "text": "The window covers 64 observations.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        }
+      ],
+      "annotation": {
+        "method": "synthetic",
+        "annotators": [
+          "generator"
+        ],
+        "reviewed": false,
+        "notes": "synthetic demo item for pipeline tests"
+      }
+    },
+    {
+      "id": "demo-res-1",
+      "split": "test",
+      "question": "What is the main result of the Beta evaluation?",
+      "question_type": "results",
+      "difficulty": "easy",
+      "scope": "single_document",
+      "answerable": true,
+      "required_documents": [
+        "beta"
+      ],
+      "reference_answer": "Beta reduced forecasting error by a third compared with the ARIMA baseline.",
+      "evidence": [
+        {
+          "id": "e1",
+          "doc_key": "beta",
+          "quote": "reduced the forecasting error by one third relative to the arima baseline",
+          "page": 6,
+          "section": "results"
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Error fell by about a third versus ARIMA.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        }
+      ],
+      "annotation": {
+        "method": "synthetic",
+        "annotators": [
+          "generator"
+        ],
+        "reviewed": false,
+        "notes": "synthetic demo item for pipeline tests"
+      }
+    },
+    {
+      "id": "demo-lim-1",
+      "split": "test",
+      "question": "What limitations do the Beta authors acknowledge?",
+      "question_type": "limitations",
+      "difficulty": "medium",
+      "scope": "single_document",
+      "answerable": true,
+      "required_documents": [
+        "beta"
+      ],
+      "reference_answer": "The method assumes stationary noise and was only tested on two sensor datasets.",
+      "evidence": [
+        {
+          "id": "e1",
+          "doc_key": "beta",
+          "quote": "the approach assumes stationary noise which may not hold in practice",
+          "page": 8,
+          "section": "discussion"
+        },
+        {
+          "id": "e2",
+          "doc_key": "beta",
+          "quote": "evaluation was limited to two sensor datasets collected in one laboratory",
+          "page": 8,
+          "section": "discussion"
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Assumes stationary noise.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c2",
+          "text": "Only two sensor datasets were used.",
+          "supporting_evidence": [
+            "e2"
+          ]
+        }
+      ],
+      "annotation": {
+        "method": "synthetic",
+        "annotators": [
+          "generator"
+        ],
+        "reviewed": false,
+        "notes": "synthetic demo item for pipeline tests"
+      }
+    },
+    {
+      "id": "demo-cmp-1",
+      "split": "test",
+      "question": "How do Beta and Gamma differ in how they handle missing sensor values?",
+      "question_type": "comparison",
+      "difficulty": "hard",
+      "scope": "multi_document",
+      "answerable": true,
+      "required_documents": [
+        "beta",
+        "gamma"
+      ],
+      "reference_answer": "Beta drops windows with missing values, while Gamma imputes them with a Kalman smoother.",
+      "evidence": [
+        {
+          "id": "e1",
+          "doc_key": "beta",
+          "quote": "windows containing missing sensor values are dropped before fitting",
+          "page": 4,
+          "section": "methods"
+        },
+        {
+          "id": "e2",
+          "doc_key": "gamma",
+          "quote": "missing sensor values are imputed with a kalman smoother prior to training",
+          "page": 3,
+          "section": "methods"
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Beta drops windows with missing values.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c2",
+          "text": "Gamma imputes missing values with a Kalman smoother.",
+          "supporting_evidence": [
+            "e2"
+          ]
+        }
+      ],
+      "annotation": {
+        "method": "synthetic",
+        "annotators": [
+          "generator"
+        ],
+        "reviewed": false,
+        "notes": "synthetic demo item for pipeline tests"
+      }
+    },
+    {
+      "id": "demo-syn-1",
+      "split": "test",
+      "question": "What do Beta and Gamma together suggest about evaluation on real sensor data?",
+      "question_type": "synthesis",
+      "difficulty": "hard",
+      "scope": "multi_document",
+      "answerable": true,
+      "required_documents": [
+        "beta",
+        "gamma"
+      ],
+      "reference_answer": "Both report gains but evaluate on few, lab-collected datasets, so real-world evidence is thin.",
+      "evidence": [
+        {
+          "id": "e1",
+          "doc_key": "beta",
+          "quote": "evaluation was limited to two sensor datasets collected in one laboratory",
+          "page": 8,
+          "section": "discussion"
+        },
+        {
+          "id": "e2",
+          "doc_key": "gamma",
+          "quote": "all experiments use the public lab benchmark and no field deployment was attempted",
+          "page": 9,
+          "section": "discussion"
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Both evaluations rely on lab data.",
+          "supporting_evidence": [
+            "e1",
+            "e2"
+          ]
+        }
+      ],
+      "annotation": {
+        "method": "synthetic",
+        "annotators": [
+          "generator"
+        ],
+        "reviewed": false,
+        "notes": "synthetic demo item for pipeline tests"
+      }
+    },
+    {
+      "id": "demo-def-2",
+      "split": "test",
+      "question": "What does the Gamma paper call a residual gate?",
+      "question_type": "definition",
+      "difficulty": "easy",
+      "scope": "single_document",
+      "answerable": true,
+      "required_documents": [
+        "gamma"
+      ],
+      "reference_answer": "A residual gate is a learned scalar that mixes the imputed and observed signal.",
+      "evidence": [
+        {
+          "id": "e1",
+          "doc_key": "gamma",
+          "quote": "a residual gate is a learned scalar that mixes the imputed signal with the observed signal",
+          "page": 2,
+          "section": "introduction"
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "A residual gate is a learned mixing scalar.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        }
+      ],
+      "annotation": {
+        "method": "synthetic",
+        "annotators": [
+          "generator"
+        ],
+        "reviewed": false,
+        "notes": "synthetic demo item for pipeline tests"
+      }
+    },
+    {
+      "id": "demo-una-2",
+      "split": "test",
+      "question": "What was the energy consumption of training Gamma?",
+      "question_type": "unanswerable",
+      "difficulty": "medium",
+      "scope": "single_document",
+      "answerable": false,
+      "required_documents": [
+        "gamma"
+      ],
+      "reference_answer": null,
+      "evidence": [],
+      "claims": [],
+      "annotation": {
+        "method": "synthetic",
+        "annotators": [
+          "generator"
+        ],
+        "reviewed": false,
+        "notes": "synthetic demo item for pipeline tests"
+      }
+    }
+  ]
+}
