@@ -14,7 +14,7 @@ Status legend: ✅ done and verified · 🟡 partial / foundation in place · �
 | M6 | Document pipeline: upload/URL import → PyMuPDF → sections → chunks → embeddings → pgvector; statuses, retry | ✅ | integration tests; 3 real open-access papers ingested by the containerized worker |
 | M7 | RAG: hybrid retrieval (vector + FTS, RRF), optional reranker, optimization, prompt, LLM, citations, persistence | ✅ (generation needs an API key) | integration tests (extractive mode); mocked-HTTP unit tests for the OpenAI-compatible provider |
 | M8 | Context optimization: common interface, Top-K, Budgeted Top-K, MMR, SA-BCRAG + diagnostics | ✅ | 125 unit tests in `test_optimization.py` (budget, determinism, edge cases, objective consistency) |
-| M9 | Evaluation lab foundation: experiments, runs, results, metrics, summary, export & statistics scripts | 🟡 | integration test + live pilot run; Ragas/LLM-judge metrics not yet wired |
+| M9 | Evaluation lab foundation: experiments, runs, results, metrics, summary, export & statistics scripts | ✅ | Lab UI runs + reproducible harness `python -m experiments` (frozen pools, quote-level gold, blinded LLM judge, cluster bootstrap, Holm, report/plots); 51 harness tests + DB integration test |
 | M10 | Frontend: Dashboard, Discover, Library, Analyze, Optimization Lab | ✅ | `npm run lint/typecheck/build`; pages verified against the live API |
 | M11 | Annotated evaluation dataset + full experimental study | ⬜ | — |
 | M12 | Thesis extensions (see backlog) | ⬜ | — |
@@ -85,9 +85,13 @@ and a judge (M9).
 - [x] Metrics: tokens, utilization, redundancy, pool coverage, evidence recall (GT), latency, citation validity,
       token-F1 (GT), estimated cost
 - [x] Export (`run_experiment.py`) and paired statistics (`analyze_results.py`, Wilcoxon + Holm)
-- [ ] Ragas faithfulness / answer correctness with a configured judge LLM
-- [ ] Annotated dataset (≥ 50 questions with relevant chunk ids and reference answers)
-- [ ] Hyper-parameter sensitivity study and ablations for SA-BCRAG
+- [x] Experiment harness (`experiments/`, `docs/experiment-protocol.md`): dataset schema + validation,
+      cluster-based dev/test split, frozen candidate pools, context/answer/citation/efficiency metrics,
+      blinded LLM judge with repeats, manual evaluation import, paired statistics, report + plots, resume
+- [x] Ablation and sensitivity configs (`configs/ablation.json`, `configs/sensitivity-dev.json`)
+- [ ] Full evaluation with a judge LLM (needs an API key; implemented, not yet run)
+- [ ] Human-reviewed dataset (≥ 90 test questions for 80 % power at d_z = 0.3); pilot of 17 AI-drafted
+      questions exists but is unreviewed
 
 ### Frontend
 - [x] Layout & navigation, responsive, loading/empty/error states
@@ -104,8 +108,9 @@ are processed asynchronously into pgvector, the RAG workflow answers with real c
 mode without a key; generation with a configured LLM), and the four context-optimization strategies
 are implemented and tested.
 
-**No experimental conclusions have been drawn yet.** A pilot run on 3 papers / 6 template questions
-was used only to validate the pipeline; its numbers are not reported as results.
+**No experimental conclusions have been drawn yet.** Context-only smoke runs of the harness on the
+synthetic demo dataset and on the unreviewed 17-question pilot (3 RAG papers) validated the pipeline;
+their numbers are not results (the reports mark them as not admissible).
 
 ## Backlog / next steps (thesis track)
 

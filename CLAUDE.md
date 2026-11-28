@@ -86,8 +86,10 @@ uv run python -c "import json; from app.main import app; json.dump(app.openapi()
 
 ## Research reproducibility rules
 
-1. Every reported number must come from a persisted `ExperimentRun` (exported with
-   `experiments/run_experiment.py`), never from ad-hoc scripts or manual edits.
+1. Every reported number must come from a run directory of `python -m experiments` (protocol in
+   `docs/experiment-protocol.md`) or a persisted `ExperimentRun`, never from ad-hoc scripts or manual
+   edits. Confirmatory claims use the pre-registered `experiments/configs/main.json` on the `test` split;
+   tuning, ablations and sensitivity use `dev` only.
 2. Record with each result: collection id + document list, embedding model, chunk size/overlap,
    strategy parameters, budgets, dataset file + version, LLM model/effort (if answers were generated).
 3. Compare strategies only on identical candidate pools (the runner and `/optimization/compare`
@@ -95,3 +97,5 @@ uv run python -c "import json; from app.main import app; json.dump(app.openapi()
 4. Report unavailable metrics as unavailable; report n, mean ± std and paired tests
    (`experiments/analyze_results.py`); do not claim SA-BCRAG is better without significant results.
 5. The `hash` embedding provider is for tests only; never report results produced with it.
+6. Demo (`is_demo`) and unreviewed datasets cannot support claims; the report marks such runs as not
+   admissible. Experiment harness tests: `cd experiments && ../backend/.venv/bin/python -m pytest`.

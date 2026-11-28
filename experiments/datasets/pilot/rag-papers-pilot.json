@@ -1,0 +1,693 @@
+{
+  "schema_version": "1.0",
+  "name": "rag-papers-pilot",
+  "version": "0.1.0",
+  "description": "PILOT dataset over three RAG papers already ingested in the local library (RAG, FLARE, CRAG). Drafted by an AI assistant with verbatim quotes from the extracted chunk text; NOT human-reviewed. Used only to smoke-test the harness on real retrieval; too small and unreviewed for any claim.",
+  "language": "en",
+  "is_demo": false,
+  "corpus": [
+    {
+      "doc_key": "rag",
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233"
+    },
+    {
+      "doc_key": "flare",
+      "title": "Active Retrieval Augmented Generation",
+      "sha256": "5536c9136a510c9430a02a3424963ef7e3c2338e8e421ff51c98e7db3480d34c"
+    },
+    {
+      "doc_key": "crag",
+      "title": "Corrective Retrieval Augmented Generation",
+      "sha256": "2de30002fa4ba3573c975fc283752d9f27c905ff5b8ec013e8b84c8cb5eb3d98"
+    }
+  ],
+  "items": [
+    {
+      "id": "rag-def-memory",
+      "split": "test",
+      "question": "What does the RAG paper use as its non-parametric memory?",
+      "question_type": "definition",
+      "difficulty": "easy",
+      "scope": "single_document",
+      "answerable": true,
+      "required_documents": [
+        "rag"
+      ],
+      "reference_answer": "A dense vector index of Wikipedia, accessed with a pre-trained neural retriever (DPR).",
+      "evidence": [
+        {
+          "id": "e1",
+          "doc_key": "rag",
+          "quote": "is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever",
+          "page": 2
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "The non-parametric memory is a dense vector index of Wikipedia.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c2",
+          "text": "It is accessed with a pre-trained neural retriever.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        }
+      ],
+      "annotation": {
+        "method": "llm_assisted_manual_review",
+        "annotators": [
+          "assistant-draft"
+        ],
+        "reviewed": false,
+        "notes": "Drafted by an AI assistant from the ingested chunk text; quotes are copied verbatim from the extracted text. Requires human review before any reported use."
+      }
+    },
+    {
+      "id": "rag-num-generator",
+      "split": "test",
+      "question": "Which generator model does RAG use and how many parameters does it have?",
+      "question_type": "numerical",
+      "difficulty": "easy",
+      "scope": "single_document",
+      "answerable": true,
+      "required_documents": [
+        "rag"
+      ],
+      "reference_answer": "RAG uses BART-large, a pre-trained seq2seq transformer with 400M parameters.",
+      "evidence": [
+        {
+          "id": "e1",
+          "doc_key": "rag",
+          "quote": "We use BART-large [32], a pre-trained seq2seq transformer [58] with 400M parameters",
+          "page": 3
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "The generator is BART-large.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c2",
+          "text": "It has 400M parameters.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        }
+      ],
+      "annotation": {
+        "method": "llm_assisted_manual_review",
+        "annotators": [
+          "assistant-draft"
+        ],
+        "reviewed": false,
+        "notes": "Drafted by an AI assistant from the ingested chunk text; quotes are copied verbatim from the extracted text. Requires human review before any reported use."
+      },
+      "short_answer": "400M"
+    },
+    {
+      "id": "rag-num-index",
+      "split": "test",
+      "question": "Into how many documents is the Wikipedia dump split for RAG's knowledge source?",
+      "question_type": "numerical",
+      "difficulty": "medium",
+      "scope": "single_document",
+      "answerable": true,
+      "required_documents": [
+        "rag"
+      ],
+      "reference_answer": "Each Wikipedia article is split into disjoint 100-word chunks, giving 21M documents in total.",
+      "evidence": [
+        {
+          "id": "e1",
+          "doc_key": "rag",
+          "quote": "Each Wikipedia article is split into disjoint 100-word chunks, to make a total of 21M documents",
+          "page": 4
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Articles are split into disjoint 100-word chunks.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c2",
+          "text": "The index has 21M documents.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        }
+      ],
+      "annotation": {
+        "method": "llm_assisted_manual_review",
+        "annotators": [
+          "assistant-draft"
+        ],
+        "reviewed": false,
+        "notes": "Drafted by an AI assistant from the ingested chunk text; quotes are copied verbatim from the extracted text. Requires human review before any reported use."
+      },
+      "short_answer": "21M"
+    },
+    {
+      "id": "rag-res-qa",
+      "split": "test",
+      "question": "On which open-domain QA benchmarks does RAG report state-of-the-art results?",
+      "question_type": "results",
+      "difficulty": "easy",
+      "scope": "single_document",
+      "answerable": true,
+      "required_documents": [
+        "rag"
+      ],
+      "reference_answer": "On open Natural Questions, WebQuestions and CuratedTrec.",
+      "evidence": [
+        {
+          "id": "e1",
+          "doc_key": "rag",
+          "quote": "Our RAG models achieve state-of-the-art results on open Natural Questions [29], WebQuestions [3] and CuratedTrec [2]",
+          "page": 2
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "State of the art on Natural Questions, WebQuestions and CuratedTrec.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        }
+      ],
+      "annotation": {
+        "method": "llm_assisted_manual_review",
+        "annotators": [
+          "assistant-draft"
+        ],
+        "reviewed": false,
+        "notes": "Drafted by an AI assistant from the ingested chunk text; quotes are copied verbatim from the extracted text. Requires human review before any reported use."
+      }
+    },
+    {
+      "id": "rag-meth-marginalize",
+      "split": "test",
+      "question": "How does RAG marginalize over the retrieved documents?",
+      "question_type": "methodology",
+      "difficulty": "medium",
+      "scope": "single_document",
+      "answerable": true,
+      "required_documents": [
+        "rag"
+      ],
+      "reference_answer": "With a top-K approximation, either per output (RAG-Sequence: one document responsible for all tokens) or per token (different documents for different tokens).",
+      "evidence": [
+        {
+          "id": "e1",
+          "doc_key": "rag",
+          "quote": "We marginalize the latent documents with a top-K approximation, either on a per-output basis (assuming the same document is responsible for all tokens) or a per-token basis",
+          "page": 2
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Marginalization uses a top-K approximation.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c2",
+          "text": "It is done per output or per token.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        }
+      ],
+      "annotation": {
+        "method": "llm_assisted_manual_review",
+        "annotators": [
+          "assistant-draft"
+        ],
+        "reviewed": false,
+        "notes": "Drafted by an AI assistant from the ingested chunk text; quotes are copied verbatim from the extracted text. Requires human review before any reported use."
+      }
+    },
+    {
+      "id": "rag-lim-collapse",
+      "split": "test",
+      "question": "What failure of the retriever did the RAG authors observe for tasks such as story generation?",
+      "question_type": "limitations",
+      "difficulty": "hard",
+      "scope": "single_document",
+      "answerable": true,
+      "required_documents": [
+        "rag"
+      ],
+      "reference_answer": "Retrieval collapse: the retriever learned to retrieve the same documents regardless of the input.",
+      "evidence": [
+        {
+          "id": "e1",
+          "doc_key": "rag",
+          "quote": "the retrieval component would collapse and learn to retrieve the same documents regardless of the input",
+          "page": 19
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "The retriever collapsed to retrieving the same documents regardless of input.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        }
+      ],
+      "annotation": {
+        "method": "llm_assisted_manual_review",
+        "annotators": [
+          "assistant-draft"
+        ],
+        "reviewed": false,
+        "notes": "Drafted by an AI assistant from the ingested chunk text; quotes are copied verbatim from the extracted text. Requires human review before any reported use."
+      }
+    },
+    {
+      "id": "flare-def",
+      "split": "test",
+      "question": "What is FLARE and when does it retrieve?",
+      "question_type": "definition",
+      "difficulty": "easy",
+      "scope": "single_document",
+      "answerable": true,
+      "required_documents": [
+        "flare"
+      ],
+      "reference_answer": "Forward-Looking Active REtrieval augmented generation: it predicts the upcoming sentence and uses it as a query to retrieve documents and regenerate the sentence when it contains low-confidence tokens.",
+      "evidence": [
+        {
+          "id": "e1",
+          "doc_key": "flare",
+          "quote": "to anticipate future content, which is then utilized as a query to retrieve relevant documents to regenerate the sentence if it contains low-confidence tokens",
+          "page": 1
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "FLARE uses a prediction of the upcoming sentence as the retrieval query.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c2",
+          "text": "It retrieves and regenerates when the sentence contains low-confidence tokens.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        }
+      ],
+      "annotation": {
+        "method": "llm_assisted_manual_review",
+        "annotators": [
+          "assistant-draft"
+        ],
+        "reviewed": false,
+        "notes": "Drafted by an AI assistant from the ingested chunk text; quotes are copied verbatim from the extracted text. Requires human review before any reported use."
+      }
+    },
+    {
+      "id": "flare-meth-threshold",
+      "split": "test",
+      "question": "What criterion does FLARE use to trigger retrieval for a tentative sentence?",
+      "question_type": "methodology",
+      "difficulty": "medium",
+      "scope": "single_document",
+      "answerable": true,
+      "required_documents": [
+        "flare"
+      ],
+      "reference_answer": "Retrieval is triggered if any token of the tentative sentence has a probability lower than a threshold theta.",
+      "evidence": [
+        {
+          "id": "e1",
+          "doc_key": "flare",
+          "quote": "has a probability lower than a threshold",
+          "page": 4
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Retrieval triggers when a token probability falls below a threshold.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        }
+      ],
+      "annotation": {
+        "method": "llm_assisted_manual_review",
+        "annotators": [
+          "assistant-draft"
+        ],
+        "reviewed": false,
+        "notes": "Drafted by an AI assistant from the ingested chunk text; quotes are copied verbatim from the extracted text. Requires human review before any reported use."
+      }
+    },
+    {
+      "id": "flare-res-tasks",
+      "split": "test",
+      "question": "On which tasks and datasets is FLARE evaluated?",
+      "question_type": "results",
+      "difficulty": "easy",
+      "scope": "single_document",
+      "answerable": true,
+      "required_documents": [
+        "flare"
+      ],
+      "reference_answer": "Multihop QA (2WikiMultihopQA), commonsense reasoning (StrategyQA), long-form QA (ASQA) and open-domain summarization (WikiAsp).",
+      "evidence": [
+        {
+          "id": "e1",
+          "doc_key": "flare",
+          "quote": "including multihop QA (2WikiMultihopQA), commonsense reasoning (StrategyQA), long-form QA (ASQA), and open-domain summarization",
+          "page": 3
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "FLARE is evaluated on 2WikiMultihopQA, StrategyQA, ASQA and WikiAsp.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        }
+      ],
+      "annotation": {
+        "method": "llm_assisted_manual_review",
+        "annotators": [
+          "assistant-draft"
+        ],
+        "reviewed": false,
+        "notes": "Drafted by an AI assistant from the ingested chunk text; quotes are copied verbatim from the extracted text. Requires human review before any reported use."
+      }
+    },
+    {
+      "id": "flare-lim-overhead",
+      "split": "test",
+      "question": "What drawback of interleaving retrieval and generation do the FLARE authors acknowledge?",
+      "question_type": "limitations",
+      "difficulty": "medium",
+      "scope": "single_document",
+      "answerable": true,
+      "required_documents": [
+        "flare"
+      ],
+      "reference_answer": "A naive implementation of interleaved retrieval and generation increases overheads compared to single-time retrieval.",
+      "evidence": [
+        {
+          "id": "e1",
+          "doc_key": "flare",
+          "quote": "interleaving retrieval and generation with a naive implementation indeed increases overheads",
+          "page": 14
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Interleaving retrieval and generation increases overhead.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        }
+      ],
+      "annotation": {
+        "method": "llm_assisted_manual_review",
+        "annotators": [
+          "assistant-draft"
+        ],
+        "reviewed": false,
+        "notes": "Drafted by an AI assistant from the ingested chunk text; quotes are copied verbatim from the extracted text. Requires human review before any reported use."
+      }
+    },
+    {
+      "id": "cmp-rag-flare-timing",
+      "split": "test",
+      "question": "How does FLARE's retrieval timing differ from RAG's retrieve-once setup?",
+      "question_type": "comparison",
+      "difficulty": "hard",
+      "scope": "multi_document",
+      "answerable": true,
+      "required_documents": [
+        "rag",
+        "flare"
+      ],
+      "reference_answer": "RAG retrieves latent documents once, conditioned on the input, while FLARE actively decides when and what to retrieve throughout generation.",
+      "evidence": [
+        {
+          "id": "e1",
+          "doc_key": "rag",
+          "quote": "provides latent documents conditioned on the input",
+          "page": 2
+        },
+        {
+          "id": "e2",
+          "doc_key": "flare",
+          "quote": "methods that actively decide when and what to retrieve across the course of the generation",
+          "page": 1
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "RAG retrieves documents conditioned on the input.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c2",
+          "text": "FLARE decides when and what to retrieve during generation.",
+          "supporting_evidence": [
+            "e2"
+          ]
+        }
+      ],
+      "annotation": {
+        "method": "llm_assisted_manual_review",
+        "annotators": [
+          "assistant-draft"
+        ],
+        "reviewed": false,
+        "notes": "Drafted by an AI assistant from the ingested chunk text; quotes are copied verbatim from the extracted text. Requires human review before any reported use."
+      }
+    },
+    {
+      "id": "una-flare-carbon",
+      "split": "test",
+      "question": "What carbon footprint, in kilograms of CO2, does the FLARE paper report for its experiments?",
+      "question_type": "unanswerable",
+      "difficulty": "medium",
+      "scope": "single_document",
+      "answerable": false,
+      "required_documents": [
+        "flare"
+      ],
+      "evidence": [],
+      "claims": [],
+      "annotation": {
+        "method": "llm_assisted_manual_review",
+        "annotators": [
+          "assistant-draft"
+        ],
+        "reviewed": false,
+        "notes": "Drafted by an AI assistant from the ingested chunk text; quotes are copied verbatim from the extracted text. Requires human review before any reported use."
+      }
+    },
+    {
+      "id": "crag-meth-evaluators",
+      "split": "dev",
+      "question": "Which evaluators does CRAG use for context evaluation?",
+      "question_type": "methodology",
+      "difficulty": "easy",
+      "scope": "single_document",
+      "answerable": true,
+      "required_documents": [
+        "crag"
+      ],
+      "reference_answer": "A keyword evaluator, a semantic evaluator and an LLM evaluator, combined hierarchically.",
+      "evidence": [
+        {
+          "id": "e1",
+          "doc_key": "crag",
+          "quote": "three evaluators are adopted, including a keyword evaluator, a semantic evaluator, and an LLM evaluator",
+          "page": 2
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "CRAG uses keyword, semantic and LLM evaluators.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        }
+      ],
+      "annotation": {
+        "method": "llm_assisted_manual_review",
+        "annotators": [
+          "assistant-draft"
+        ],
+        "reviewed": false,
+        "notes": "Drafted by an AI assistant from the ingested chunk text; quotes are copied verbatim from the extracted text. Requires human review before any reported use."
+      }
+    },
+    {
+      "id": "crag-num-datasets",
+      "split": "dev",
+      "question": "On how many datasets was CRAG evaluated?",
+      "question_type": "numerical",
+      "difficulty": "easy",
+      "scope": "single_document",
+      "answerable": true,
+      "required_documents": [
+        "crag"
+      ],
+      "reference_answer": "Five datasets: PopQA, PubHealth, Arc-Challenge, HotpotQA and Musique.",
+      "evidence": [
+        {
+          "id": "e1",
+          "doc_key": "crag",
+          "quote": "CRAG was evaluated on five datasets",
+          "page": 6
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "CRAG was evaluated on five datasets.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        }
+      ],
+      "annotation": {
+        "method": "llm_assisted_manual_review",
+        "annotators": [
+          "assistant-draft"
+        ],
+        "reviewed": false,
+        "notes": "Drafted by an AI assistant from the ingested chunk text; quotes are copied verbatim from the extracted text. Requires human review before any reported use."
+      },
+      "short_answer": "five"
+    },
+    {
+      "id": "crag-def-plugandplay",
+      "split": "dev",
+      "question": "Why can CRAG be used as a plug-and-play framework?",
+      "question_type": "definition",
+      "difficulty": "medium",
+      "scope": "single_document",
+      "answerable": true,
+      "required_documents": [
+        "crag"
+      ],
+      "reference_answer": "Because it refines and corrects retrieved context without requiring modifications to the underlying RAG system.",
+      "evidence": [
+        {
+          "id": "e1",
+          "doc_key": "crag",
+          "quote": "because CRAG refines and corrects retrieved context without requiring modifications to the underlying system",
+          "page": 1
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "CRAG corrects retrieved context without modifying the underlying system.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        }
+      ],
+      "annotation": {
+        "method": "llm_assisted_manual_review",
+        "annotators": [
+          "assistant-draft"
+        ],
+        "reviewed": false,
+        "notes": "Drafted by an AI assistant from the ingested chunk text; quotes are copied verbatim from the extracted text. Requires human review before any reported use."
+      }
+    },
+    {
+      "id": "crag-lim-llmjudge",
+      "split": "dev",
+      "question": "What limitation of LLM-based context evaluation does the CRAG paper point out?",
+      "question_type": "limitations",
+      "difficulty": "hard",
+      "scope": "single_document",
+      "answerable": true,
+      "required_documents": [
+        "crag"
+      ],
+      "reference_answer": "LLMs evaluate the complete retrieved text, capturing only approximate global accuracy and missing fine-grained requirements; their black-box scores lack interpretability.",
+      "evidence": [
+        {
+          "id": "e1",
+          "doc_key": "crag",
+          "quote": "LLMs typically evaluate quality by processing the complete retrieved text, which captures only approximate global accuracy and fails to satisfy fine-grained requirements",
+          "page": 5
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "LLM evaluation captures only approximate global accuracy.",
+          "supporting_evidence": [
+            "e1"
+          ]
+        }
+      ],
+      "annotation": {
+        "method": "llm_assisted_manual_review",
+        "annotators": [
+          "assistant-draft"
+        ],
+        "reviewed": false,
+        "notes": "Drafted by an AI assistant from the ingested chunk text; quotes are copied verbatim from the extracted text. Requires human review before any reported use."
+      }
+    },
+    {
+      "id": "una-crag-price",
+      "split": "dev",
+      "question": "What price per query in US dollars does CRAG report for its web search tool?",
+      "question_type": "unanswerable",
+      "difficulty": "medium",
+      "scope": "single_document",
+      "answerable": false,
+      "required_documents": [
+        "crag"
+      ],
+      "evidence": [],
+      "claims": [],
+      "annotation": {
+        "method": "llm_assisted_manual_review",
+        "annotators": [
+          "assistant-draft"
+        ],
+        "reviewed": false,
+        "notes": "Drafted by an AI assistant from the ingested chunk text; quotes are copied verbatim from the extracted text. Requires human review before any reported use."
+      }
+    }
+  ]
+}

@@ -31,6 +31,12 @@ jobs:
       - run: uv run ruff format --check app tests
       - run: uv run mypy
       - run: uv run pytest -q --cov --cov-report=term
+      - name: Experiment harness (lint, types, tests)
+        run: |
+          uv sync --frozen --extra research
+          uv run ruff check ../experiments && uv run ruff format --check ../experiments
+          MYPYPATH=. uv run mypy --config-file pyproject.toml ../experiments/lib ../experiments/cli.py
+          cd ../experiments && ../backend/.venv/bin/python -m pytest -q
 
   frontend:
     runs-on: ubuntu-latest

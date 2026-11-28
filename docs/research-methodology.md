@@ -179,6 +179,10 @@ stored as **unavailable** with a reason rather than estimated.
 
 ## 7. Experimental methodology
 
+> The confirmatory protocol (pre-registered primary metrics, dev/test split, frozen pools, statistics,
+> decision rule, threats to validity) is specified in [`experiment-protocol.md`](experiment-protocol.md)
+> and implemented by `python -m experiments`. The items below describe the general approach.
+
 1. **Corpus.** A fixed research collection of open-access papers ingested through the application
    (PDF → section-aware chunks → embeddings). The collection id, embedding model, chunk size and
    overlap are recorded with every run (`ExperimentRun.config_snapshot`, `Document.processing_config`).
