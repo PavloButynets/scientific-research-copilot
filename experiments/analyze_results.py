@@ -58,8 +58,10 @@ def main() -> None:
         return
     for t, p_adj in zip(tests, holm([t[-1] for t in tests]), strict=True):
         m, budget, strategy, n, ma, mb, p = t
-        print(f"{m:>16} B={budget:>5} {args.target} vs {strategy:<15} n={n:<3} "
-              f"mean {ma:.3f} vs {mb:.3f}  p={p:.4f}  p_holm={p_adj:.4f}")
+        print(
+            f"{m:>16} B={budget:>5} {args.target} vs {strategy:<15} n={n:<3} "
+            f"mean {ma:.3f} vs {mb:.3f}  p={p:.4f}  p_holm={p_adj:.4f}"
+        )
 
 
 if __name__ == "__main__":

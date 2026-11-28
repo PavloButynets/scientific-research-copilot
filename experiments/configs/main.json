@@ -1,0 +1,327 @@
+{
+  "name": "main",
+  "description": "Confirmatory comparison of SA-BCRAG with Top-K, Budgeted Top-K and MMR on identical frozen pools. Pre-registered: main_budget, primary metrics and their directions, Holm correction, alpha. Do not edit after looking at test results.",
+  "seed": 42,
+  "target_arm": "sa_bcrag",
+  "arms": [
+    {
+      "name": "sa_bcrag",
+      "strategy": "sa_bcrag",
+      "params": {},
+      "role": "target",
+      "description": "SA-BCRAG with the default (pre-registered) weights"
+    },
+    {
+      "name": "top_k",
+      "strategy": "top_k",
+      "params": {
+        "k": 5
+      },
+      "role": "baseline",
+      "description": "classic fixed k=5 by relevance (truncated to the budget)"
+    },
+    {
+      "name": "budgeted_top_k",
+      "strategy": "budgeted_top_k",
+      "params": {},
+      "role": "baseline",
+      "description": "relevance order until the budget is full"
+    },
+    {
+      "name": "mmr",
+      "strategy": "mmr",
+      "params": {
+        "lambda_": 0.7
+      },
+      "role": "baseline",
+      "description": "maximal marginal relevance, lambda 0.7, budget-aware"
+    }
+  ],
+  "budgets": [
+    512,
+    1024,
+    2048,
+    4096
+  ],
+  "main_budget": 1024,
+  "pool_size": 40,
+  "matching": {
+    "containment": 0.6,
+    "page_tolerance": 0
+  },
+  "generation": {
+    "enabled": true,
+    "provider": "anthropic",
+    "model": "claude-sonnet-5-5",
+    "effort": "low",
+    "max_tokens": 1024,
+    "repeats": 1
+  },
+  "judge": {
+    "enabled": true,
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "effort": "medium",
+    "max_tokens": 2048,
+    "repeats": 2
+  },
+  "primary_metrics": [
+    {
+      "name": "evidence_recall",
+      "direction": "higher",
+      "level": "context",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": "share of gold evidence quotes contained in the selected context"
+    },
+    {
+      "name": "citation_precision",
+      "direction": "higher",
+      "level": "citation",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": "share of cited chunks that contain gold evidence (needs generation)"
+    },
+    {
+      "name": "answer_correctness",
+      "direction": "higher",
+      "level": "judge",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": "LLM-judge correctness 1-5 mapped to [0,1] (needs generation + judge)"
+    },
+    {
+      "name": "redundancy",
+      "direction": "lower",
+      "level": "context",
+      "objective_aligned": true,
+      "kind": "continuous",
+      "note": "mean pairwise similarity of the selected chunks; SA-BCRAG penalizes it directly"
+    },
+    {
+      "name": "utility_per_token",
+      "direction": "higher",
+      "level": "context",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": "share of context tokens that belong to evidence-bearing chunks"
+    }
+  ],
+  "secondary_metrics": [
+    {
+      "name": "context_precision",
+      "direction": "higher",
+      "level": "context",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "context_recall",
+      "direction": "higher",
+      "level": "context",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "claim_coverage",
+      "direction": "higher",
+      "level": "context",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "document_recall",
+      "direction": "higher",
+      "level": "context",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "evidence_recall_per_1k_tokens",
+      "direction": "higher",
+      "level": "context",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "unique_documents",
+      "direction": "higher",
+      "level": "context",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "unique_sections",
+      "direction": "higher",
+      "level": "context",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "mean_relevance",
+      "direction": "higher",
+      "level": "context",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "budget_utilization",
+      "direction": "higher",
+      "level": "efficiency",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "context_tokens",
+      "direction": "lower",
+      "level": "efficiency",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "optimizer_ms",
+      "direction": "lower",
+      "level": "efficiency",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "citation_recall",
+      "direction": "higher",
+      "level": "citation",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "citation_validity",
+      "direction": "higher",
+      "level": "citation",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "cited_document_correctness",
+      "direction": "higher",
+      "level": "citation",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "cited_page_correctness",
+      "direction": "higher",
+      "level": "citation",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "citation_support_rate",
+      "direction": "higher",
+      "level": "judge",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "statements_with_citation",
+      "direction": "higher",
+      "level": "judge",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "faithfulness",
+      "direction": "higher",
+      "level": "judge",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "answer_completeness",
+      "direction": "higher",
+      "level": "judge",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "answer_relevance",
+      "direction": "higher",
+      "level": "judge",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "claims_supported_by_answer",
+      "direction": "higher",
+      "level": "judge",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "answer_token_f1",
+      "direction": "higher",
+      "level": "answer",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "human_correctness",
+      "direction": "higher",
+      "level": "human",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "human_faithfulness",
+      "direction": "higher",
+      "level": "human",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "abstention_correct",
+      "direction": "higher",
+      "level": "answer",
+      "objective_aligned": false,
+      "kind": "binary",
+      "note": ""
+    },
+    {
+      "name": "exact_match",
+      "direction": "higher",
+      "level": "answer",
+      "objective_aligned": false,
+      "kind": "binary",
+      "note": ""
+    }
+  ],
+  "statistics": {
+    "alpha": 0.05,
+    "correction": "holm",
+    "bootstrap": 5000,
+    "cluster_bootstrap": true,
+    "min_pairs_for_claims": 30
+  }
+}

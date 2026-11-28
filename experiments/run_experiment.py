@@ -29,8 +29,7 @@ ROOT = Path(__file__).resolve().parent
 
 def call(api: str, method: str, path: str, body: dict | None = None) -> dict:
     data = json.dumps(body).encode() if body is not None else None
-    req = urllib.request.Request(f"{api}{path}", data=data, method=method,
-                                 headers={"Content-Type": "application/json"})
+    req = urllib.request.Request(f"{api}{path}", data=data, method=method, headers={"Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=60) as resp:
             return json.loads(resp.read() or b"{}")
@@ -57,17 +56,22 @@ def main() -> None:
         for it in spec["items"]
     ]
     name = args.name or spec.get("name") or args.dataset.stem
-    exp = call(args.api, "POST", "/experiments", {
-        "name": name,
-        "description": f"dataset={args.dataset.name}",
-        "collection_id": args.collection,
-        "strategies": args.strategies,
-        "budgets": args.budgets,
-        "strategy_params": args.params,
-        "dataset": items,
-        "generate_answers": args.generate_answers,
-        "seed": args.seed,
-    })
+    exp = call(
+        args.api,
+        "POST",
+        "/experiments",
+        {
+            "name": name,
+            "description": f"dataset={args.dataset.name}",
+            "collection_id": args.collection,
+            "strategies": args.strategies,
+            "budgets": args.budgets,
+            "strategy_params": args.params,
+            "dataset": items,
+            "generate_answers": args.generate_answers,
+            "seed": args.seed,
+        },
+    )
     run = call(args.api, "POST", f"/experiments/{exp['id']}/runs")
     print(f"experiment {exp['id']} run {run['id']} queued")
     while True:
@@ -87,13 +91,22 @@ def main() -> None:
         w = csv.writer(f)
         w.writerow(["query_index", "strategy", "budget", "context_tokens", *metric_names])
         for r in detail["results"]:
-            w.writerow([r["query_index"], r["strategy"], r["budget"], r["context_tokens"],
-                        *[r["metrics"][m]["value"] if r["metrics"][m]["available"] else "" for m in metric_names]])
+            w.writerow(
+                [
+                    r["query_index"],
+                    r["strategy"],
+                    r["budget"],
+                    r["context_tokens"],
+                    *[r["metrics"][m]["value"] if r["metrics"][m]["available"] else "" for m in metric_names],
+                ]
+            )
     print(f"exported {len(detail['results'])} cells to {out}")
     for row in detail["summary"]["rows"]:
         m = row["metrics"]
-        print(f"{row['strategy']:>15} B={row['budget']:>5}  tokens={m['context_tokens']['mean']:.0f}  "
-              f"redundancy={m['redundancy']['mean']:.3f}  pool_coverage={m['pool_coverage']['mean']:.3f}")
+        print(
+            f"{row['strategy']:>15} B={row['budget']:>5}  tokens={m['context_tokens']['mean']:.0f}  "
+            f"redundancy={m['redundancy']['mean']:.3f}  pool_coverage={m['pool_coverage']['mean']:.3f}"
+        )
     if detail["summary"]["unavailable_metrics"]:
         print("unavailable:", ", ".join(detail["summary"]["unavailable_metrics"]))
 

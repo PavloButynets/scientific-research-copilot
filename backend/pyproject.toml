@@ -35,6 +35,9 @@ ml = [
 eval = [
     "ragas>=0.2",
 ]
+research = [
+    "matplotlib>=3.9",
+]
 
 [dependency-groups]
 dev = [

@@ -1,0 +1,446 @@
+{
+  "name": "sensitivity-dev",
+  "description": "Sensitivity of SA-BCRAG to its weights, pool size and budget, and of MMR to lambda. DEV SPLIT ONLY - the CLI refuses the test split. Weights chosen here must be frozen in main.json before the test run.",
+  "seed": 42,
+  "target_arm": "sa_bcrag",
+  "arms": [
+    {
+      "name": "sa_bcrag",
+      "strategy": "sa_bcrag",
+      "params": {},
+      "role": "target",
+      "description": "SA-BCRAG with the default (pre-registered) weights"
+    },
+    {
+      "name": "budgeted_top_k",
+      "strategy": "budgeted_top_k",
+      "params": {},
+      "role": "baseline",
+      "description": "relevance order until the budget is full"
+    },
+    {
+      "name": "mmr",
+      "strategy": "mmr",
+      "params": {
+        "lambda_": 0.7
+      },
+      "role": "baseline",
+      "description": "maximal marginal relevance, lambda 0.7, budget-aware"
+    },
+    {
+      "name": "beta_x0_5",
+      "strategy": "sa_bcrag",
+      "params": {
+        "beta": 0.15
+      },
+      "role": "sensitivity",
+      "description": "beta x0.5"
+    },
+    {
+      "name": "beta_x2_0",
+      "strategy": "sa_bcrag",
+      "params": {
+        "beta": 0.6
+      },
+      "role": "sensitivity",
+      "description": "beta x2.0"
+    },
+    {
+      "name": "gamma_x0_5",
+      "strategy": "sa_bcrag",
+      "params": {
+        "gamma": 0.2
+      },
+      "role": "sensitivity",
+      "description": "gamma x0.5"
+    },
+    {
+      "name": "gamma_x2_0",
+      "strategy": "sa_bcrag",
+      "params": {
+        "gamma": 0.8
+      },
+      "role": "sensitivity",
+      "description": "gamma x2.0"
+    },
+    {
+      "name": "delta_x0_5",
+      "strategy": "sa_bcrag",
+      "params": {
+        "delta": 0.5
+      },
+      "role": "sensitivity",
+      "description": "delta x0.5"
+    },
+    {
+      "name": "delta_x2_0",
+      "strategy": "sa_bcrag",
+      "params": {
+        "delta": 2.0
+      },
+      "role": "sensitivity",
+      "description": "delta x2.0"
+    },
+    {
+      "name": "lambda_x0_5",
+      "strategy": "sa_bcrag",
+      "params": {
+        "lambda_": 0.4
+      },
+      "role": "sensitivity",
+      "description": "lambda_ x0.5"
+    },
+    {
+      "name": "lambda_x2_0",
+      "strategy": "sa_bcrag",
+      "params": {
+        "lambda_": 1.6
+      },
+      "role": "sensitivity",
+      "description": "lambda_ x2.0"
+    },
+    {
+      "name": "redundancy_threshold_0_2",
+      "strategy": "sa_bcrag",
+      "params": {
+        "redundancy_threshold": 0.2
+      },
+      "role": "sensitivity",
+      "description": "redundancy threshold 0.2"
+    },
+    {
+      "name": "redundancy_threshold_0_5",
+      "strategy": "sa_bcrag",
+      "params": {
+        "redundancy_threshold": 0.5
+      },
+      "role": "sensitivity",
+      "description": "redundancy threshold 0.5"
+    },
+    {
+      "name": "pool_10",
+      "strategy": "sa_bcrag",
+      "params": {
+        "pool_size": 10
+      },
+      "role": "sensitivity",
+      "description": "SA-BCRAG on the top-10 of the frozen pool"
+    },
+    {
+      "name": "pool_20",
+      "strategy": "sa_bcrag",
+      "params": {
+        "pool_size": 20
+      },
+      "role": "sensitivity",
+      "description": "SA-BCRAG on the top-20 of the frozen pool"
+    },
+    {
+      "name": "mmr_lambda_0_5",
+      "strategy": "mmr",
+      "params": {
+        "lambda_": 0.5
+      },
+      "role": "sensitivity",
+      "description": "MMR lambda 0.5 (baseline tuning)"
+    },
+    {
+      "name": "mmr_lambda_0_9",
+      "strategy": "mmr",
+      "params": {
+        "lambda_": 0.9
+      },
+      "role": "sensitivity",
+      "description": "MMR lambda 0.9 (baseline tuning)"
+    }
+  ],
+  "budgets": [
+    256,
+    512,
+    1024,
+    2048,
+    4096,
+    8192
+  ],
+  "main_budget": 1024,
+  "pool_size": 40,
+  "matching": {
+    "containment": 0.6,
+    "page_tolerance": 0
+  },
+  "generation": {
+    "enabled": false,
+    "provider": "anthropic",
+    "model": "claude-sonnet-5-5",
+    "effort": "low",
+    "max_tokens": 1024,
+    "repeats": 1
+  },
+  "judge": {
+    "enabled": false,
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "effort": "medium",
+    "max_tokens": 2048,
+    "repeats": 2
+  },
+  "primary_metrics": [
+    {
+      "name": "evidence_recall",
+      "direction": "higher",
+      "level": "context",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": "share of gold evidence quotes contained in the selected context"
+    },
+    {
+      "name": "citation_precision",
+      "direction": "higher",
+      "level": "citation",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": "share of cited chunks that contain gold evidence (needs generation)"
+    },
+    {
+      "name": "answer_correctness",
+      "direction": "higher",
+      "level": "judge",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": "LLM-judge correctness 1-5 mapped to [0,1] (needs generation + judge)"
+    },
+    {
+      "name": "redundancy",
+      "direction": "lower",
+      "level": "context",
+      "objective_aligned": true,
+      "kind": "continuous",
+      "note": "mean pairwise similarity of the selected chunks; SA-BCRAG penalizes it directly"
+    },
+    {
+      "name": "utility_per_token",
+      "direction": "higher",
+      "level": "context",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": "share of context tokens that belong to evidence-bearing chunks"
+    }
+  ],
+  "secondary_metrics": [
+    {
+      "name": "context_precision",
+      "direction": "higher",
+      "level": "context",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "context_recall",
+      "direction": "higher",
+      "level": "context",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "claim_coverage",
+      "direction": "higher",
+      "level": "context",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "document_recall",
+      "direction": "higher",
+      "level": "context",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "evidence_recall_per_1k_tokens",
+      "direction": "higher",
+      "level": "context",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "unique_documents",
+      "direction": "higher",
+      "level": "context",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "unique_sections",
+      "direction": "higher",
+      "level": "context",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "mean_relevance",
+      "direction": "higher",
+      "level": "context",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "budget_utilization",
+      "direction": "higher",
+      "level": "efficiency",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "context_tokens",
+      "direction": "lower",
+      "level": "efficiency",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "optimizer_ms",
+      "direction": "lower",
+      "level": "efficiency",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "citation_recall",
+      "direction": "higher",
+      "level": "citation",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "citation_validity",
+      "direction": "higher",
+      "level": "citation",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "cited_document_correctness",
+      "direction": "higher",
+      "level": "citation",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "cited_page_correctness",
+      "direction": "higher",
+      "level": "citation",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "citation_support_rate",
+      "direction": "higher",
+      "level": "judge",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "statements_with_citation",
+      "direction": "higher",
+      "level": "judge",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "faithfulness",
+      "direction": "higher",
+      "level": "judge",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "answer_completeness",
+      "direction": "higher",
+      "level": "judge",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "answer_relevance",
+      "direction": "higher",
+      "level": "judge",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "claims_supported_by_answer",
+      "direction": "higher",
+      "level": "judge",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "answer_token_f1",
+      "direction": "higher",
+      "level": "answer",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "human_correctness",
+      "direction": "higher",
+      "level": "human",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "human_faithfulness",
+      "direction": "higher",
+      "level": "human",
+      "objective_aligned": false,
+      "kind": "continuous",
+      "note": ""
+    },
+    {
+      "name": "abstention_correct",
+      "direction": "higher",
+      "level": "answer",
+      "objective_aligned": false,
+      "kind": "binary",
+      "note": ""
+    },
+    {
+      "name": "exact_match",
+      "direction": "higher",
+      "level": "answer",
+      "objective_aligned": false,
+      "kind": "binary",
+      "note": ""
+    }
+  ],
+  "statistics": {
+    "alpha": 0.05,
+    "correction": "holm",
+    "bootstrap": 5000,
+    "cluster_bootstrap": true,
+    "min_pairs_for_claims": 30
+  }
+}
