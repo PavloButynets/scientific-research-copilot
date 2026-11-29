@@ -4,6 +4,8 @@ Commands
   schema            write the dataset JSON Schema
   validate-dataset  validate a dataset file and print its summary/warnings
   assign-splits     assign dev/test splits by document cluster (no paper in both splits)
+  export-review     CSV sheet for human review of drafted items
+  apply-review      mark reviewed items (ok), drop rejected ones, apply edits
   freeze-pools      retrieve once per question and store the candidate pools (needs the DB)
   run               main experiment (context-only or full with generation + judge)
   ablation          run with configs/ablation.json (dev split by default)
@@ -79,6 +81,26 @@ def cmd_assign_splits(a: argparse.Namespace) -> int:
     ResearchDataset.model_validate(out)
     a.out.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {a.out}")
+    return 0
+
+
+def cmd_export_review(a: argparse.Namespace) -> int:
+    from experiments.lib.dataset import load_dataset
+    from experiments.lib.review import export_review
+
+    n = export_review(load_dataset(a.dataset), a.out)
+    print(f"wrote {n} items to {a.out}: fill 'decision' with ok / drop, then run apply-review")
+    return 0
+
+
+def cmd_apply_review(a: argparse.Namespace) -> int:
+    from experiments.lib.review import apply_review
+
+    raw = json.loads(a.dataset.read_text(encoding="utf-8"))
+    out, counts = apply_review(raw, a.sheet, a.reviewer)
+    target = a.out or a.dataset
+    target.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{counts} -> {target}")
     return 0
 
 
@@ -385,6 +407,18 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--dev-ratio", type=float, default=0.3)
     s.add_argument("--seed", type=int, default=42)
     s.set_defaults(fn=cmd_assign_splits)
+
+    s = sub.add_parser("export-review", help="CSV sheet for human review of a drafted dataset")
+    s.add_argument("dataset", type=_p)
+    s.add_argument("--out", type=_p, required=True)
+    s.set_defaults(fn=cmd_export_review)
+
+    s = sub.add_parser("apply-review", help="apply ok/drop decisions and edits from a review sheet")
+    s.add_argument("dataset", type=_p)
+    s.add_argument("sheet", type=_p)
+    s.add_argument("--reviewer", required=True, help="reviewer pseudonym (no personal data)")
+    s.add_argument("--out", type=_p, help="write to a new file instead of updating the dataset in place")
+    s.set_defaults(fn=cmd_apply_review)
 
     def run_args(s: argparse.ArgumentParser, config_required: bool, split: str) -> None:
         s.add_argument("--config", type=_p, required=config_required)

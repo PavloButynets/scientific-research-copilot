@@ -120,3 +120,46 @@ def test_json_schema_exported(demo_path):
     assert "items" in s["properties"]
     exported = demo_path.parents[1] / "schema" / "research-dataset.schema.json"
     assert json.loads(exported.read_text()) == s, "run `python -m experiments schema` after changing the schema"
+
+
+def test_review_roundtrip(tmp_path, demo_path):
+    import csv
+
+    from experiments.cli import main
+
+    sheet = tmp_path / "review.csv"
+    assert main(["export-review", str(demo_path), "--out", str(sheet)]) == 0
+    rows = list(csv.DictReader(sheet.open()))
+    assert len(rows) == 10 and rows[0]["evidence"].startswith("[e1]")
+    rows[0]["decision"] = "ok"
+    rows[1]["decision"] = "drop"
+    rows[3]["reference_answer"] = "Edited answer."
+    with sheet.open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    out = tmp_path / "reviewed.json"
+    assert main(["apply-review", str(demo_path), str(sheet), "--reviewer", "r1", "--out", str(out)]) == 0
+    ds = load_dataset(out)
+    assert len(ds.items) == 9
+    first = next(i for i in ds.items if i.id == rows[0]["id"])
+    assert first.annotation.reviewed and "r1" in first.annotation.annotators
+    assert next(i for i in ds.items if i.id == rows[3]["id"]).reference_answer == "Edited answer."
+    assert sum(i.annotation.reviewed for i in ds.items) == 1
+
+
+def test_review_rejects_bad_decision(tmp_path, demo_path):
+    import csv
+
+    from experiments.lib.review import apply_review, export_review
+
+    sheet = tmp_path / "r.csv"
+    export_review(load_dataset(demo_path), sheet)
+    rows = list(csv.DictReader(sheet.open()))
+    rows[0]["decision"] = "maybe"
+    with sheet.open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    with pytest.raises(ValueError, match="decision must be"):
+        apply_review(json.loads(demo_path.read_text()), sheet, "r1")
