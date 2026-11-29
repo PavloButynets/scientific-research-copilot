@@ -13,6 +13,7 @@ SA-BCRAG). The protocol — hypotheses, metrics, statistics, decision rule, thre
 | `configs/ablation.json`, `configs/sensitivity-dev.json` | component ablations; weight/pool/budget sensitivity (dev only) |
 | `datasets/schema/` | JSON Schema of the dataset (`python -m experiments schema`) |
 | `datasets/demo/` | **synthetic** demo dataset used by tests — never report its numbers |
+| `datasets/rag-corpus-40/` | 172 questions over 40 arXiv RAG papers (dev 52 / test 120), AI-drafted, quotes verified by script, **awaiting human review** (`review-sheet.csv`) |
 | `datasets/pilot/` | 17-question pilot over 3 RAG papers, AI-drafted and **not human-reviewed** |
 | `tests/` | harness tests (no DB, no network); DB test in `backend/tests/integration/test_experiment_harness.py` |
 | `results/` | run directories (git-ignored) |

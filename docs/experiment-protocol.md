@@ -129,6 +129,8 @@ question types, single vs multi document and short vs long chunks.
 
 * **Annotation:** a small dataset annotated by the system's author can favour a strategy; independent
   annotators and inter-annotator agreement are needed for a thesis-grade claim.
+* **Question wording:** AI-drafted questions often paraphrase the evidence sentence closely, which
+  inflates retrieval quality relative to real user questions.
 * **Gold matching:** quote containment misses paraphrased evidence and depends on PDF text extraction
   (missing spaces in some PDFs reduce term overlap).
 * **Pool ceiling:** if retrieval does not put the evidence in the pool (`pool_evidence_recall`), no

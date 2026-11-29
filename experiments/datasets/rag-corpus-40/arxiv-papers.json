@@ -1,0 +1,242 @@
+[
+ {
+  "arxiv": "2307.03172v3",
+  "title": "Lost in the Middle: How Language Models Use Long Contexts",
+  "year": "2023",
+  "doi": null
+ },
+ {
+  "arxiv": "2310.05149v1",
+  "title": "Retrieval-Generation Synergy Augmented Large Language Models",
+  "year": "2023",
+  "doi": null
+ },
+ {
+  "arxiv": "2311.09476v2",
+  "title": "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems",
+  "year": "2023",
+  "doi": null
+ },
+ {
+  "arxiv": "2302.00083v3",
+  "title": "In-Context Retrieval-Augmented Language Models",
+  "year": "2023",
+  "doi": null
+ },
+ {
+  "arxiv": "2305.15294v2",
+  "title": "Enhancing Retrieval-Augmented Large Language Models with Iterative Retrieval-Generation Synergy",
+  "year": "2023",
+  "doi": null
+ },
+ {
+  "arxiv": "2112.09332v3",
+  "title": "WebGPT: Browser-assisted question-answering with human feedback",
+  "year": "2021",
+  "doi": null
+ },
+ {
+  "arxiv": "2311.09210v2",
+  "title": "Chain-of-Note: Enhancing Robustness in Retrieval-Augmented Language Models",
+  "year": "2023",
+  "doi": null
+ },
+ {
+  "arxiv": "2311.18397v1",
+  "title": "IAG: Induction-Augmented Generation Framework for Answering Reasoning Questions",
+  "year": "2023",
+  "doi": null
+ },
+ {
+  "arxiv": "2208.03299v3",
+  "title": "Atlas: Few-shot Learning with Retrieval Augmented Language Models",
+  "year": "2022",
+  "doi": null
+ },
+ {
+  "arxiv": "2305.14002v1",
+  "title": "Improving Language Models via Plug-and-Play Retrieval Feedback",
+  "year": "2023",
+  "doi": null
+ },
+ {
+  "arxiv": "2305.14627v2",
+  "title": "Enabling Large Language Models to Generate Text with Citations",
+  "year": "2023",
+  "doi": null
+ },
+ {
+  "arxiv": "2310.04408v1",
+  "title": "RECOMP: Improving Retrieval-Augmented LMs with Compression and Selective Augmentation",
+  "year": "2023",
+  "doi": null
+ },
+ {
+  "arxiv": "2406.13121v1",
+  "title": "Can Long-Context Language Models Subsume Retrieval, RAG, SQL, and More?",
+  "year": "2024",
+  "doi": null
+ },
+ {
+  "arxiv": "2310.06839v2",
+  "title": "LongLLMLingua: Accelerating and Enhancing LLMs in Long Context Scenarios via Prompt Compression",
+  "year": "2023",
+  "doi": null
+ },
+ {
+  "arxiv": "2404.16130v2",
+  "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+  "year": "2024",
+  "doi": null
+ },
+ {
+  "arxiv": "2004.04906v3",
+  "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+  "year": "2020",
+  "doi": null
+ },
+ {
+  "arxiv": "2212.10496v1",
+  "title": "Precise Zero-Shot Dense Retrieval without Relevance Labels",
+  "year": "2022",
+  "doi": null
+ },
+ {
+  "arxiv": "2305.06983v2",
+  "title": "Active Retrieval Augmented Generation",
+  "year": "2023",
+  "doi": null
+ },
+ {
+  "arxiv": "2312.10997v5",
+  "title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
+  "year": "2023",
+  "doi": null
+ },
+ {
+  "arxiv": "2401.05856v1",
+  "title": "Seven Failure Points When Engineering a Retrieval Augmented Generation System",
+  "year": "2024",
+  "doi": null
+ },
+ {
+  "arxiv": "2403.10131v2",
+  "title": "RAFT: Adapting Language Model to Domain Specific RAG",
+  "year": "2024",
+  "doi": null
+ },
+ {
+  "arxiv": "2002.08909v1",
+  "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+  "year": "2020",
+  "doi": null
+ },
+ {
+  "arxiv": "2309.01431v2",
+  "title": "Benchmarking Large Language Models in Retrieval-Augmented Generation",
+  "year": "2023",
+  "doi": null
+ },
+ {
+  "arxiv": "2210.01296v2",
+  "title": "Recitation-Augmented Language Models",
+  "year": "2022",
+  "doi": null
+ },
+ {
+  "arxiv": "2310.03025v2",
+  "title": "Retrieval meets Long Context Large Language Models",
+  "year": "2023",
+  "doi": null
+ },
+ {
+  "arxiv": "2310.11511v1",
+  "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+  "year": "2023",
+  "doi": null
+ },
+ {
+  "arxiv": "2302.00093v3",
+  "title": "Large Language Models Can Be Easily Distracted by Irrelevant Context",
+  "year": "2023",
+  "doi": null
+ },
+ {
+  "arxiv": "2305.14283v3",
+  "title": "Query Rewriting for Retrieval-Augmented Large Language Models",
+  "year": "2023",
+  "doi": null
+ },
+ {
+  "arxiv": "2212.10509v2",
+  "title": "Interleaving Retrieval with Chain-of-Thought Reasoning for Knowledge-Intensive Multi-Step Questions",
+  "year": "2022",
+  "doi": null
+ },
+ {
+  "arxiv": "2007.01282v2",
+  "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+  "year": "2020",
+  "doi": null
+ },
+ {
+  "arxiv": "2005.11401v4",
+  "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+  "year": "2020",
+  "doi": null
+ },
+ {
+  "arxiv": "2401.15884v3",
+  "title": "Corrective Retrieval Augmented Generation",
+  "year": "2024",
+  "doi": null
+ },
+ {
+  "arxiv": "2310.01558v2",
+  "title": "Making Retrieval-Augmented Language Models Robust to Irrelevant Context",
+  "year": "2023",
+  "doi": null
+ },
+ {
+  "arxiv": "2203.05115v2",
+  "title": "Internet-augmented language models through few-shot prompting for open-domain question answering",
+  "year": "2022",
+  "doi": null
+ },
+ {
+  "arxiv": "2301.12652v4",
+  "title": "REPLUG: Retrieval-Augmented Black-Box Language Models",
+  "year": "2023",
+  "doi": null
+ },
+ {
+  "arxiv": "2112.04426v3",
+  "title": "Improving language models by retrieving from trillions of tokens",
+  "year": "2021",
+  "doi": null
+ },
+ {
+  "arxiv": "2212.14024v2",
+  "title": "Demonstrate-Search-Predict: Composing retrieval and language models for knowledge-intensive NLP",
+  "year": "2022",
+  "doi": null
+ },
+ {
+  "arxiv": "2403.14403v2",
+  "title": "Adaptive-RAG: Learning to Adapt Retrieval-Augmented Large Language Models through Question Complexity",
+  "year": "2024",
+  "doi": null
+ },
+ {
+  "arxiv": "2401.18059v1",
+  "title": "RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval",
+  "year": "2024",
+  "doi": null
+ },
+ {
+  "arxiv": "2309.15217v2",
+  "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+  "year": "2023",
+  "doi": null
+ }
+]
