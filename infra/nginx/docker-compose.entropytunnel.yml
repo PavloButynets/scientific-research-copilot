@@ -1,0 +1,12 @@
+services:
+  ui:
+    volumes:
+      - /home/ubuntu/scientific-research-copilot/infra/nginx/research.conf:/etc/nginx/conf.d/research.conf:ro
+    networks:
+      - default
+      - research-edge
+
+networks:
+  research-edge:
+    external: true
+    name: research-copilot-edge

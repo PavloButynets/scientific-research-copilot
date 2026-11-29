@@ -1,0 +1,103 @@
+name: Validate and deploy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: production-entropy-tunnel
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: copilot
+          POSTGRES_PASSWORD: copilot
+          POSTGRES_DB: copilot
+        ports: ["5434:5432"]
+        options: >-
+          --health-cmd "pg_isready -U copilot -d copilot"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:7.4-alpine
+        ports: ["6380:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s
+          --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Backend checks
+        working-directory: backend
+        run: |
+          set -euo pipefail
+          uv sync --frozen --extra ml --dev
+          uv run ruff check app tests
+          uv run pytest
+      - name: Frontend checks
+        working-directory: apps/web
+        env:
+          NEXT_PUBLIC_API_URL: https://research.entropy-tunnel.xyz
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run lint
+          npm run typecheck
+          npm test
+          npm run build
+      - name: Production Compose validation
+        env:
+          PRODUCTION_ENV_FILE: .env.production.example
+        run: |
+          set -euo pipefail
+          docker compose --env-file .env.production.example -f docker-compose.production.yml config -q
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
+      - name: Backup and synchronize release
+        env:
+          SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEPLOY_SSH_USER }}
+        run: |
+          set -euo pipefail
+          remote="$SSH_USER@$SSH_HOST"
+          ssh -i ~/.ssh/deploy_key "$remote" 'set -euo pipefail; d=/home/ubuntu/scientific-research-copilot; ts=$(date -u +%Y%m%dT%H%M%SZ); mkdir -p "$d/releases/$ts"; for p in backend apps/web infra docker-compose.production.yml scripts; do test ! -e "$d/$p" || cp -a "$d/$p" "$d/releases/$ts/"; done; ln -sfn "$d/releases/$ts" "$d/releases/previous"'
+          rsync -az --delete -e 'ssh -i ~/.ssh/deploy_key' --exclude node_modules --exclude .next --exclude .venv --exclude __pycache__ --exclude tests backend/ "$remote:/home/ubuntu/scientific-research-copilot/backend/"
+          rsync -az --delete -e 'ssh -i ~/.ssh/deploy_key' --exclude node_modules --exclude .next apps/web/ "$remote:/home/ubuntu/scientific-research-copilot/apps/web/"
+          rsync -az -e 'ssh -i ~/.ssh/deploy_key' docker-compose.production.yml "$remote:/home/ubuntu/scientific-research-copilot/"
+          rsync -az --delete -e 'ssh -i ~/.ssh/deploy_key' infra/ "$remote:/home/ubuntu/scientific-research-copilot/infra/"
+          rsync -az --delete -e 'ssh -i ~/.ssh/deploy_key' scripts/ "$remote:/home/ubuntu/scientific-research-copilot/scripts/"
+      - name: Deploy and smoke test
+        env:
+          SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEPLOY_SSH_USER }}
+        run: |
+          set -euo pipefail
+          ssh -i ~/.ssh/deploy_key "$SSH_USER@$SSH_HOST" 'bash /home/ubuntu/scientific-research-copilot/scripts/deploy-remote.sh'

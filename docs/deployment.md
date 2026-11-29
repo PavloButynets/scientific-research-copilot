@@ -15,13 +15,18 @@ docker compose --env-file .env.production -f docker-compose.production.yml up -d
 docker network connect research-copilot-edge entropytunnel-ui-1
 ```
 
-Add this read-only bind mount to the existing EntropyTunnel `ui` service, after
-making timestamped backups of its compose and nginx files:
+After making timestamped backups of the existing EntropyTunnel compose and nginx
+files, apply the checked-in non-destructive override:
 
-```yaml
-volumes:
-  - /etc/letsencrypt:/etc/letsencrypt:ro
-  - /home/ubuntu/scientific-research-copilot/infra/nginx/research.conf:/etc/nginx/conf.d/research.conf:ro
+```bash
+docker compose \
+  -f /home/ubuntu/EntropyTunnel/docker-compose.yml \
+  -f infra/nginx/docker-compose.entropytunnel.yml \
+  config -q
+docker compose \
+  -f /home/ubuntu/EntropyTunnel/docker-compose.yml \
+  -f infra/nginx/docker-compose.entropytunnel.yml \
+  up -d --no-deps ui
 ```
 
 Validate with `nginx -t` before every reload or recreation.
