@@ -1,0 +1,136 @@
+name: research-copilot
+
+x-backend: &backend
+  image: research-copilot-backend:production
+  env_file:
+    - ${PRODUCTION_ENV_FILE:-.env.production}
+  environment:
+    ENVIRONMENT: production
+    DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:?set POSTGRES_USER}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:?set POSTGRES_DB}
+    REDIS_URL: redis://redis:6379/0
+    STORAGE_DIR: /data/storage
+    HF_HOME: /data/hf-cache
+  volumes:
+    - appdata:/data
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    env_file:
+      - ${PRODUCTION_ENV_FILE:-.env.production}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    networks:
+      - data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    networks:
+      - data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    <<: *backend
+    build:
+      context: ./backend
+    command: ["alembic", "upgrade", "head"]
+    networks:
+      - data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    <<: *backend
+    container_name: research-copilot-api
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2", "--proxy-headers", "--forwarded-allow-ips=*"]
+    expose:
+      - "8000"
+    networks:
+      data:
+      edge:
+        aliases:
+          - research-copilot-api
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  worker:
+    <<: *backend
+    command: ["dramatiq", "app.workers.tasks", "--processes", "1", "--threads", "2", "--queues", "documents", "experiments", "default"]
+    networks:
+      - data
+      - egress
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f dramatiq > /dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  web:
+    image: research-copilot-web:production
+    build:
+      context: ./apps/web
+      target: prod
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:?set NEXT_PUBLIC_API_URL}
+    expose:
+      - "3000"
+    networks:
+      edge:
+        aliases:
+          - research-copilot-web
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+networks:
+  data:
+    internal: true
+  egress:
+  edge:
+    name: research-copilot-edge
+
+volumes:
+  pgdata:
+  redisdata:
+  appdata:
