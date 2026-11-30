@@ -231,3 +231,53 @@ def test_normalize_scores() -> None:
     assert normalize_scores([]) == []
     assert normalize_scores([2.0, 2.0]) == [1.0, 1.0]
     assert normalize_scores([0.0, 5.0, 10.0]) == [0.0, 0.5, 1.0]
+
+
+class TestSABCRAGv2:
+    def test_fills_budget_that_v1_leaves_unused(self):
+        cands = make_candidates(30, seed=4)
+        params = {"lambda_": 3.0, "redundancy_threshold": 0.0}  # v1 stops early under a heavy penalty
+        v1 = get_strategy("sa_bcrag").run(OptimizationRequest("results", cands, 2000, params=params))
+        v2 = get_strategy("sa_bcrag_v2").run(
+            OptimizationRequest("results", cands, 2000, params=params | {"cost_exponent": 1.0, "relevance_floor": 0})
+        )
+        assert v2.total_tokens > v1.total_tokens
+        assert set(v1.selected_ids) <= set(v2.selected_ids)
+        assert any("budget fill" in n for n in v2.notes)
+
+    def test_fill_disabled_and_floor_zero_equals_v1(self):
+        cands = make_candidates(25, seed=5)
+        same = {"cost_exponent": 1.0, "relevance_floor": 0.0, "fill_budget": False}
+        v1 = get_strategy("sa_bcrag").run(OptimizationRequest("methods", cands, 900))
+        v2 = get_strategy("sa_bcrag_v2").run(OptimizationRequest("methods", cands, 900, params=same))
+        assert v1.selected_ids == v2.selected_ids
+
+    def test_relevance_floor_excludes_weak_candidates(self):
+        cands = make_candidates(25, seed=6)
+        res = get_strategy("sa_bcrag_v2").run(OptimizationRequest("q", cands, 100_000, params={"relevance_floor": 0.5}))
+        best = max(c.relevance for c in cands)
+        assert all(c.relevance >= 0.5 * best for c in res.selected)
+        assert any(r.reason == "below_relevance_floor" for r in res.rejected)
+
+    def test_fill_skips_near_duplicates(self):
+        base = make_candidates(6, seed=7)
+        dup = Candidate(
+            "dup",
+            base[0].text,
+            base[0].token_count,
+            base[0].relevance - 1e-6,
+            base[0].document_id,
+            base[0].section,
+            embedding=base[0].embedding,
+        )
+        res = get_strategy("sa_bcrag_v2").run(
+            OptimizationRequest(
+                "q",
+                [*base, dup],
+                100_000,
+                params={"relevance_floor": 0.0, "min_tokens": 0, "exclude_references": False, "lambda_": 5.0},
+            )
+        )
+        # the greedy step rejects the duplicate via the penalty; the fill step must not add it back
+        assert not ({base[0].chunk_id, "dup"} <= set(res.selected_ids))
+        assert len(res.selected_ids) == len(base)

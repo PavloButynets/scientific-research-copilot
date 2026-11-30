@@ -4,10 +4,11 @@ from app.optimization.base import ContextStrategy
 from app.optimization.budgeted_top_k import BudgetedTopKStrategy
 from app.optimization.mmr import MMRStrategy
 from app.optimization.sa_bcrag import SABCRAGStrategy
+from app.optimization.sa_bcrag_v2 import SABCRAGv2Strategy
 from app.optimization.top_k import TopKStrategy
 
 _STRATEGIES: dict[str, type[ContextStrategy]] = {
-    s.name: s for s in (TopKStrategy, BudgetedTopKStrategy, MMRStrategy, SABCRAGStrategy)
+    s.name: s for s in (TopKStrategy, BudgetedTopKStrategy, MMRStrategy, SABCRAGStrategy, SABCRAGv2Strategy)
 }
 
 
