@@ -154,3 +154,13 @@ keys —, package versions, corpus resolution, counts, wall time, peak memory), 
 `metrics.jsonl`/`metrics.csv`, `errors.jsonl`, `statistics.json`, `report.md` and `plots/` (PNG + SVG).
 Runs resume after interruption (`--resume`), stored answers are re-scored without LLM calls
 (`reevaluate`), and two runs can be compared (`compare-runs`).
+
+## 10. Revision history of the target method
+
+* **v1** (`sa_bcrag`, `configs/main.json`): first test evaluation. Dev ablations showed that per-token
+  cost normalization and early stopping (non-positive gains under the redundancy penalty) cause most of
+  the loss in evidence recall.
+* **v2** (`sa_bcrag_v2`, `configs/main-v2.json`): adds `relevance_floor`, `fill_budget` and a tunable
+  `cost_exponent`; defaults chosen on dev with a rule fixed before the grid ran
+  (`configs/v2-tuning-dev.json`). The test split was evaluated a second time with v2; this repeated look
+  must be reported, and v2 results are a revised-method evaluation, not an independent confirmation.

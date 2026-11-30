@@ -89,6 +89,7 @@ and a judge (M9).
       cluster-based dev/test split, frozen candidate pools, context/answer/citation/efficiency metrics,
       blinded LLM judge with repeats, manual evaluation import, paired statistics, report + plots, resume
 - [x] Ablation and sensitivity configs (`configs/ablation.json`, `configs/sensitivity-dev.json`)
+- [x] SA-BCRAG v2 (`sa_bcrag_v2`): relevance floor, budget filling, cost exponent tuned on dev (`configs/v2-tuning-dev.json`, `configs/main-v2.json`)
 - [ ] Full evaluation with a judge LLM (needs an API key; implemented, not yet run)
 - [ ] Human-reviewed dataset (≥ 90 test questions for 80 % power at d_z = 0.3); pilot of 17 AI-drafted
       questions exists but is unreviewed
