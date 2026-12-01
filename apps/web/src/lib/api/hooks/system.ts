@@ -25,7 +25,7 @@ export function useSystemReady() {
     queryFn: async ({ signal }) => {
       let res: Response;
       try {
-        res = await fetch(buildUrl("/ready"), { signal });
+        res = await fetch(buildUrl("/ready"), { signal, credentials: "include" });
       } catch {
         throw new ApiError(0, "network_error", "Cannot reach the API");
       }

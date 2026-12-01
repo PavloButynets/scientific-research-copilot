@@ -46,7 +46,8 @@ and a judge (M9).
 - [x] GitHub Actions CI (backend lint/type/test+coverage with pgvector service, frontend lint/typecheck/unit/build,
       E2E with Postgres + Redis services, compose validation)
 - [x] Structured logging (structlog), consistent error envelope
-- [ ] Authentication / multi-user support
+- [x] Shared-password authentication (`APP_PASSWORD`, signed HttpOnly session cookie, login gate in the web UI)
+- [ ] Multi-user accounts / per-user libraries
 
 ### Publications & collections
 - [x] OpenAlex search: keywords/title/topic, pagination, year range, open-access filter, sorting

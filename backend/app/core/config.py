@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Annotated, Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     log_json: bool = False
     api_prefix: str = "/api/v1"
     cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=lambda: ["http://localhost:3000"])
+    # Shared access password. Unset/empty = no authentication (local development and tests).
+    app_password: SecretStr | None = None
+    auth_session_days: int = 30
 
     # Infrastructure
     database_url: str = "postgresql+asyncpg://copilot:copilot@localhost:5434/copilot"
@@ -88,6 +91,10 @@ class Settings(BaseSettings):
     @property
     def max_upload_bytes(self) -> int:
         return self.max_upload_mb * 1024 * 1024
+
+    @property
+    def auth_enabled(self) -> bool:
+        return bool(self.app_password and self.app_password.get_secret_value())
 
     @property
     def llm_configured(self) -> bool:

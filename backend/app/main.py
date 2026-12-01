@@ -5,9 +5,11 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.api.health import router as health_router
 from app.api.v1.router import api_router
+from app.core.auth import SESSION_COOKIE, token_valid
 from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
@@ -47,10 +49,28 @@ def create_app() -> FastAPI:
             502: {"model": ErrorResponse},
         },
     )
+    public_paths = {"/health", "/ready", *(f"{s.api_prefix}/auth/{p}" for p in ("status", "login", "logout"))}
+
+    # Registered before CORS so CORS stays the outer layer and 401 responses still carry CORS headers.
+    @app.middleware("http")
+    async def require_session(request, call_next):
+        settings = get_settings()
+        if (
+            settings.auth_enabled
+            and request.method != "OPTIONS"
+            and request.url.path not in public_paths
+            and not token_valid(settings, request.cookies.get(SESSION_COOKIE))
+        ):
+            return JSONResponse(
+                status_code=401,
+                content={"error": {"code": "unauthorized", "message": "Authentication required", "details": None}},
+            )
+        return await call_next(request)
+
     app.add_middleware(
         CORSMiddleware,
         allow_origins=s.cors_origins,
-        allow_credentials=False,
+        allow_credentials=True,
         allow_methods=["GET", "POST", "PATCH", "DELETE"],
         allow_headers=["Content-Type", "Accept"],
         max_age=600,

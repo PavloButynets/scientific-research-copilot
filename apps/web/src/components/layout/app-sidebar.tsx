@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, FlaskConical, LayoutDashboard, Menu, MessageSquareText, Moon, Search, Sun, type LucideIcon } from "lucide-react";
+import { BookOpen, FlaskConical, LayoutDashboard, LogOut, Menu, MessageSquareText, Moon, Search, Sun, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -8,7 +8,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useIsClient } from "@/components/shared/client-gate";
-import { useSystemInfo } from "@/lib/api/hooks";
+import { useAuthStatus, useLogout, useSystemInfo } from "@/lib/api/hooks";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
@@ -81,6 +81,8 @@ function SystemFooter() {
   const data = isClient ? q.data : undefined;
   const isError = isClient && q.isError;
   const { resolvedTheme, setTheme } = useTheme();
+  const auth = useAuthStatus();
+  const logout = useLogout();
   return (
     <div className="space-y-2 border-t pt-3">
       <div className="flex items-center gap-2 px-2 text-xs text-muted-foreground">
@@ -102,6 +104,12 @@ function SystemFooter() {
         <Moon className="dark:hidden" />
         Toggle theme
       </Button>
+      {auth.data?.auth_required && (
+        <Button variant="ghost" size="sm" className="w-full justify-start" disabled={logout.isPending} onClick={() => logout.mutate()}>
+          <LogOut />
+          Sign out
+        </Button>
+      )}
     </div>
   );
 }

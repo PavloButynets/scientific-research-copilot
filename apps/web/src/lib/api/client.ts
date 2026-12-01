@@ -40,6 +40,9 @@ export class ApiError extends Error {
   }
 }
 
+/** Fired on any 401 so the auth gate can re-check the session and show the login form. */
+export const UNAUTHORIZED_EVENT = "research-copilot:unauthorized";
+
 export type QueryValue = string | number | boolean | null | undefined;
 export type QueryParams = Record<string, QueryValue>;
 
@@ -69,6 +72,7 @@ export async function apiRequest<T>(path: string, opts: RequestOptions = {}): Pr
     res = await fetch(buildUrl(path, query), {
       method,
       signal,
+      credentials: "include",
       headers: body !== undefined && !isForm ? { "Content-Type": "application/json" } : undefined,
       body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
     });
@@ -76,7 +80,10 @@ export async function apiRequest<T>(path: string, opts: RequestOptions = {}): Pr
     if (e instanceof DOMException && e.name === "AbortError") throw e;
     throw new ApiError(0, "network_error", `Cannot reach the API at ${API_BASE_URL}. Is the backend running?`);
   }
-  if (!res.ok) throw await ApiError.fromResponse(res);
+  if (!res.ok) {
+    if (res.status === 401 && typeof window !== "undefined") window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+    throw await ApiError.fromResponse(res);
+  }
   if (res.status === 204) return undefined as T;
   const text = await res.text();
   return (text ? JSON.parse(text) : undefined) as T;

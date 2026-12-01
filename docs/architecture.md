@@ -174,11 +174,13 @@ entities. Errors use one envelope:
 
 ## 5. Security controls
 
-* CORS restricted to `CORS_ORIGINS`, limited methods/headers, no credentials.
+* CORS restricted to `CORS_ORIGINS`, limited methods/headers; credentials allowed so the session cookie is sent.
 * Upload validation: extension, content type, `%PDF-` magic bytes, streamed size limit
   (`MAX_UPLOAD_MB`), sanitized filenames, content-addressed storage (no user-controlled paths).
 * URL import: http(s) only, streamed with size cap, response must be a PDF.
 * External calls: timeouts, bounded retries, 429 mapped to `rate_limited`.
 * Secrets only via environment variables; `.env` is git-ignored; containers run as a non-root user.
 * Basic security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`).
-* No authentication yet (single-user research prototype) — see the implementation plan.
+* Optional shared-password authentication: with `APP_PASSWORD` set, a middleware rejects requests without a
+  valid HMAC-signed HttpOnly `rc_session` cookie (issued by `POST /api/v1/auth/login`); the web UI shows a
+  login form. One shared password, no per-user accounts.

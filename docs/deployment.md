@@ -62,7 +62,14 @@ EntropyTunnel compose/nginx backups and recreate only its `ui` service.
 
 ## Security boundary
 
-CORS is restricted to the same production origin, but CORS is not authentication.
-Until authentication is added, anyone can call the public API, create records,
-and consume resources within nginx rate limits. Do not add paid LLM credentials
-unless that exposure is acceptable.
+Set `APP_PASSWORD` in `.env.production`. With it set, every route except `/health`,
+`/ready` and `/api/v1/auth/{status,login,logout}` (including `/docs` and
+`/openapi.json`) answers 401 without a valid session cookie. `POST /api/v1/auth/login`
+checks the password and sets `rc_session`: an HttpOnly, `Secure`, `SameSite=Lax`
+cookie holding an expiry timestamp signed with HMAC-SHA256, valid for
+`AUTH_SESSION_DAYS` (default 30). The signing key is derived from the password, so
+changing `APP_PASSWORD` and restarting `api` signs everyone out. nginx limits login
+attempts to 5 per minute per IP.
+
+This is a single shared password, not per-user accounts: everyone who knows it sees
+the same library and history. CORS stays restricted to the production origin.

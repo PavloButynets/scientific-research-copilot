@@ -1,6 +1,7 @@
 import type { QueryParams } from "../client";
 
 export const qk = {
+  authStatus: ["auth", "status"] as const,
   systemInfo: ["system", "info"] as const,
   systemReady: ["system", "ready"] as const,
   stats: ["system", "stats"] as const,
