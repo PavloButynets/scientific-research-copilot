@@ -1,5 +1,5 @@
 /** Fixed categorical slot per entity (never by rank), so filtering never repaints survivors. */
-const STRATEGY_ORDER = ["top_k", "budgeted_top_k", "mmr", "sa_bcrag"];
+const STRATEGY_ORDER = ["top_k", "budgeted_top_k", "mmr", "sa_bcrag", "sa_bcrag_v2"];
 
 export function strategyColor(name: string, all: string[] = STRATEGY_ORDER): string {
   let idx = STRATEGY_ORDER.indexOf(name);
@@ -18,4 +18,4 @@ export const COMPONENT_COLORS: Record<string, string> = {
 
 export const componentColor = (k: string) => COMPONENT_COLORS[k] ?? "var(--series-7)";
 
-export const isExperimental = (name: string) => name === "sa_bcrag";
+export const isExperimental = (name: string) => name.startsWith("sa_bcrag");

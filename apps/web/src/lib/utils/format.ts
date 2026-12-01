@@ -74,5 +74,6 @@ const STRATEGY_NAMES: Record<string, string> = {
   budgeted_top_k: "Budgeted Top-K",
   mmr: "MMR",
   sa_bcrag: "SA-BCRAG",
+  sa_bcrag_v2: "SA-BCRAG v2",
 };
 export const strategyName = (s: string) => STRATEGY_NAMES[s] ?? humanize(s);

@@ -28,7 +28,7 @@ async def test_openapi_and_system(client: AsyncClient) -> None:
     assert (await client.get("/openapi.json")).status_code == 200
     info = (await client.get("/api/v1/system/info")).json()
     assert info["llm_configured"] is False
-    assert set(info["strategies"]) == {"top_k", "budgeted_top_k", "mmr", "sa_bcrag"}
+    assert set(info["strategies"]) == {"top_k", "budgeted_top_k", "mmr", "sa_bcrag", "sa_bcrag_v2"}
 
 
 async def test_collection_crud_and_errors(client: AsyncClient) -> None:
@@ -126,7 +126,7 @@ async def test_insufficient_evidence_for_empty_collection(client: AsyncClient) -
 async def test_optimization_compare_respects_budget(client: AsyncClient) -> None:
     cid, _ = await _collection_with_paper(client)
     strategies = (await client.get("/api/v1/optimization/strategies")).json()
-    assert {s["name"] for s in strategies} == {"top_k", "budgeted_top_k", "mmr", "sa_bcrag"}
+    assert {s["name"] for s in strategies} == {"top_k", "budgeted_top_k", "mmr", "sa_bcrag", "sa_bcrag_v2"}
     r = await client.post(
         "/api/v1/optimization/compare",
         json={"query": "results of the greedy optimizer", "collection_id": cid, "budget": 300},
