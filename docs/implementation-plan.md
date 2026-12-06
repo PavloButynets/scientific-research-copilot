@@ -39,8 +39,12 @@ and a judge (M9).
 - [x] Docker Compose with health checks, persistent volumes, dev bind mounts, one-shot migrations
 - [x] `.env.example` covering all variables; `.gitignore`; no secrets committed
 - [x] Ruff (lint + format), mypy (typed core modules), ESLint, TypeScript strict
-- [x] pytest: unit + DB-backed integration tests (auto-skip without DB)
-- [x] GitHub Actions CI (backend lint/type/test with pgvector service, frontend lint/typecheck/build, compose validation)
+- [x] pytest: unit + DB-backed integration tests (auto-skip without DB); RAG generation path tested with a fake LLM;
+      backend line coverage 96% (`uv run pytest --cov`)
+- [x] Frontend unit tests (Vitest + Testing Library): API client, formatting, citation rendering, query-cache updates
+- [x] End-to-end tests (Playwright) against an isolated full stack (API + worker + web, `copilot_e2e` database)
+- [x] GitHub Actions CI (backend lint/type/test+coverage with pgvector service, frontend lint/typecheck/unit/build,
+      E2E with Postgres + Redis services, compose validation)
 - [x] Structured logging (structlog), consistent error envelope
 - [ ] Authentication / multi-user support
 

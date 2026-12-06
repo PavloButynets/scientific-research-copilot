@@ -100,17 +100,36 @@ npm run dev
 
 ## Testing & quality
 
+Three layers, all run in CI:
+
+| Layer | Where | What it covers |
+|---|---|---|
+| Backend unit | `backend/tests/unit` | optimization strategies, metrics, chunking, providers (OpenAlex, Semantic Scholar, Anthropic, OpenAI-compatible) with mocked HTTP, prompt construction |
+| Backend integration | `backend/tests/integration` | full API against real PostgreSQL + pgvector: library, collections, ingestion (worker step in-process), RAG in extractive **and** generation mode (fake LLM), error envelopes, experiments |
+| Frontend unit | `apps/web/src/**/*.test.ts(x)` (Vitest) | API client, formatting, citation rendering, query-cache updates |
+| End-to-end | `apps/web/e2e` (Playwright) | real browser against an isolated stack (API + Dramatiq worker + Next.js, database `copilot_e2e`): upload → processing → Analyze with citations → Lab comparison and experiment runs |
+
 ```bash
+docker compose up -d db redis
+
 cd backend
-uv run pytest                    # unit + integration (integration needs `docker compose up -d db`)
+uv run pytest                    # unit + integration (integration auto-skips without the db)
+uv run pytest --cov              # with coverage report
 uv run ruff check app tests && uv run ruff format --check app tests
 uv run mypy
 
 cd apps/web
-npm run lint && npm run typecheck && npm run build
+npm run lint && npm run typecheck && npm test && npm run build
+npx playwright install chromium  # once
+npm run test:e2e                 # starts API :8100, worker and web :3100 itself
+E2E_NETWORK=1 npm run test:e2e   # additionally runs the live OpenAlex scenario
 
 docker compose config -q
 ```
+
+Tests never call real LLM endpoints: provider tests use in-memory transports, and the test setup
+removes `ANTHROPIC_*` / `OPENAI_*` variables inherited from the shell. E2E uses the `hash`
+embedding provider for speed — like everywhere else, it is for tests only.
 
 ## Repository layout
 
@@ -120,6 +139,7 @@ backend/app/         FastAPI app: api, core, db, models, schemas, publications, 
                      documents, retrieval, rag, optimization, evaluation, workers, llm, embeddings
 backend/alembic/     database migrations
 backend/tests/       unit and integration tests
+apps/web/e2e/        Playwright end-to-end tests and the isolated E2E stack scripts
 experiments/         datasets, experiment runner, statistics, results
 docs/                architecture, methodology, implementation plan, OpenAPI export
 infra/               infrastructure helpers (Postgres init)
