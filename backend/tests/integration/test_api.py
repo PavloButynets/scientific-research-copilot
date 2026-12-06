@@ -10,35 +10,11 @@ import pytest
 from httpx import AsyncClient
 
 from app.db.session import get_sessionmaker
-from app.documents.pipeline import process_document
 from app.evaluation.runner import execute_run
-from tests.pdf_factory import make_pdf
+from tests.integration.helpers import collection_with_paper as _collection_with_paper
+from tests.integration.helpers import process as _process
 
 pytestmark = pytest.mark.integration
-
-
-async def _process(doc_id: str) -> None:
-    async with get_sessionmaker()() as db:
-        await process_document(db, uuid.UUID(doc_id))
-
-
-async def _collection_with_paper(client: AsyncClient) -> tuple[str, str]:
-    r = await client.post("/api/v1/collections", json={"name": "RAG papers", "description": "test"})
-    assert r.status_code == 201, r.text
-    cid = r.json()["id"]
-    r = await client.post(
-        "/api/v1/documents/upload",
-        files={"file": ("synthetic.pdf", make_pdf(), "application/pdf")},
-        data={"collection_id": cid, "title": "Synthetic budgeted RAG paper"},
-    )
-    assert r.status_code == 202, r.text
-    doc = r.json()
-    assert doc["status"] == "pending"
-    await _process(doc["id"])
-    r = await client.get(f"/api/v1/documents/{doc['id']}")
-    assert r.json()["status"] == "ready", r.json()
-    assert r.json()["chunk_count"] > 0
-    return cid, doc["id"]
 
 
 async def test_health_and_ready(client: AsyncClient) -> None:
