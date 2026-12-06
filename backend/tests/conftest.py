@@ -29,6 +29,17 @@ os.environ.update(
         "CHUNK_OVERLAP_TOKENS": "20",
     }
 )
+# Keep tests hermetic: SDKs read these from the developer's shell (e.g. a local LLM gateway),
+# which would route mocked calls to a real endpoint.
+for _var in (
+    "ANTHROPIC_BASE_URL",
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_AUTH_TOKEN",
+    "ANTHROPIC_CUSTOM_HEADERS",
+    "OPENAI_BASE_URL",
+    "OPENAI_API_KEY",
+):
+    os.environ.pop(_var, None)
 
 import pytest  # noqa: E402
 

@@ -43,6 +43,7 @@ dev = [
     "ruff>=0.8",
     "mypy>=1.13",
     "respx>=0.21",
+    "pytest-cov>=7.1.0",
 ]
 
 [tool.uv]
@@ -85,7 +86,18 @@ testpaths = ["tests"]
 markers = [
     "integration: requires a running PostgreSQL (pgvector) database",
     "network: requires external network access (OpenAlex)",
+    "ml: needs the ml extra and locally cached Hugging Face models",
 ]
 filterwarnings = [
     "ignore:builtin type .* has no __module__ attribute:DeprecationWarning",
 ]
+
+[tool.coverage.run]
+source = ["app"]
+# SQLAlchemy's asyncio layer switches greenlets; without this, lines after awaits are lost.
+concurrency = ["greenlet", "thread"]
+
+[tool.coverage.report]
+skip_covered = false
+show_missing = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "@abstractmethod"]
