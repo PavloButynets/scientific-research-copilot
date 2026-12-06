@@ -42,9 +42,15 @@ export function useAsk() {
     mutationFn: ({ sessionId, ...body }: AskRequest & { sessionId: string }) =>
       api.post<AskResponse>(`/api/v1/analysis/sessions/${sessionId}/ask`, body),
     onSuccess: (data) => {
-      qc.setQueryData<SessionDetail>(qk.session(data.session_id), (old) =>
-        old ? { ...old, messages: [...old.messages, data.question, data.answer] } : old,
-      );
+      // The session detail may already contain this exchange: for a brand-new session the
+      // detail query can resolve after the backend committed the answer. Append only what is
+      // missing, otherwise messages are rendered twice (duplicate React keys).
+      qc.setQueryData<SessionDetail>(qk.session(data.session_id), (old) => {
+        if (!old) return old;
+        const known = new Set(old.messages.map((m) => m.id));
+        const added = [data.question, data.answer].filter((m) => !known.has(m.id));
+        return added.length ? { ...old, messages: [...old.messages, ...added] } : old;
+      });
       void qc.invalidateQueries({ queryKey: qk.sessions });
       void qc.invalidateQueries({ queryKey: qk.session(data.session_id) });
       void qc.invalidateQueries({ queryKey: qk.stats });
