@@ -84,12 +84,13 @@ function PublicationRow({ pub, collections }: { pub: Publication; collections: C
   const del = useDeletePublication();
   const [confirm, setConfirm] = useState(false);
   const names = collections.filter((c) => pub.collection_ids.includes(c.id));
-  const ingestHint = !pub.open_access_pdf_url
-    ? "No open-access PDF URL is known for this publication — upload a PDF in the Documents tab instead"
-    : pub.ready_document_count > 0
-      ? "A processed PDF already exists for this publication"
-      : pub.document_count > 0
-        ? "A document for this publication is already being processed (see Documents tab)"
+  const hasPdf = pub.ready_document_count > 0;
+  // An existing document takes precedence: an uploaded PDF has no open-access URL, but nothing is missing.
+  const ingestHint =
+    pub.document_count > 0
+      ? "A document for this publication is already being processed (see Documents tab)"
+      : !pub.open_access_pdf_url
+        ? "No open-access PDF URL is known for this publication — upload a PDF in the Documents tab instead"
         : undefined;
 
   return (
@@ -138,21 +139,23 @@ function PublicationRow({ pub, collections }: { pub: Publication; collections: C
               <FileDown /> Download PDF
             </Button>
           )}
-          <Hint content={ingestHint}>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={!!ingestHint || ingest.isPending}
-              onClick={() =>
-                ingest.mutate(pub.id, {
-                  onSuccess: () => toast.success("PDF import started", { description: "Track progress in the Documents tab." }),
-                  onError: (e) => toast.error("Import failed", { description: errorMessage(e) }),
-                })
-              }
-            >
-              {ingest.isPending ? <Loader2 className="animate-spin" /> : <Download />} Import open-access PDF
-            </Button>
-          </Hint>
+          {!hasPdf && (
+            <Hint content={ingestHint}>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={!!ingestHint || ingest.isPending}
+                onClick={() =>
+                  ingest.mutate(pub.id, {
+                    onSuccess: () => toast.success("PDF import started", { description: "Track progress in the Documents tab." }),
+                    onError: (e) => toast.error("Import failed", { description: errorMessage(e) }),
+                  })
+                }
+              >
+                {ingest.isPending ? <Loader2 className="animate-spin" /> : <Download />} Import open-access PDF
+              </Button>
+            </Hint>
+          )}
           <Button size="icon-sm" variant="ghost" aria-label="Delete publication" onClick={() => setConfirm(true)}>
             <Trash2 className="text-destructive" />
           </Button>
